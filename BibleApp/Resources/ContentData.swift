@@ -69,7 +69,7 @@ struct ContentData {
             Situation(
                 when: "When you need reassurance that nothing can separate you from God",
                 reflection: "Not your worst day. Not your deepest failure. Not your longest silence. Nothing in all creation has the power to pull you from the grip of God's love.",
-                verse: "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, shall be able to separate us from the love of God.",
+                verse: "For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come, Nor height, nor depth, nor any other creature, shall be able to separate us from the love of God, which is in Christ Jesus our Lord.",
                 reference: "Romans 8:38-39"
             )
         ]),
@@ -78,8 +78,8 @@ struct ContentData {
             Situation(
                 when: "When a new baby has turned your world upside down",
                 reflection: "The exhaustion is real. The love is real. The overwhelm is real. And so is God's presence in every 3am feeding, every tear-soaked shirt, every moment you wonder if you're doing it right.",
-                verse: "She shall be saved in childbearing, if they continue in faith and charity and holiness with sobriety.",
-                reference: "1 Timothy 2:15"
+                verse: "He shall feed his flock like a shepherd: he shall gather the lambs with his arm, and carry them in his bosom, and shall gently lead those that are with young.",
+                reference: "Isaiah 40:11"
             ),
             Situation(
                 when: "When you're struggling with an unplanned pregnancy",
@@ -231,7 +231,7 @@ struct ContentData {
             Situation(
                 when: "When you need to be reminded of your purpose",
                 reflection: "Motherhood is not a lesser calling — it is one of the most profound ways to reflect God's love to the world. What you do inside your home echoes into eternity.",
-                verse: "She is clothed with strength and dignity; and she shall rejoice in time to come.",
+                verse: "Strength and honour are her clothing; and she shall rejoice in time to come.",
                 reference: "Proverbs 31:25"
             )
         ]),
@@ -285,7 +285,7 @@ struct ContentData {
             Situation(
                 when: "When you feel like you're failing your family",
                 reflection: "Grace covers the gaps. Your children do not need a perfect mother — they need a real one who shows them what it looks like to love God imperfectly and keep going anyway.",
-                verse: "Love suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up.",
+                verse: "Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up.",
                 reference: "1 Corinthians 13:4"
             )
         ]),
@@ -366,8 +366,8 @@ struct ContentData {
             Situation(
                 when: "When you need hope that the best is still ahead",
                 reflection: "God is not done with your story. The pages still unwritten hold more than you can imagine. Hold onto hope — it is not wishful thinking, it is confident expectation in a faithful God.",
-                verse: "For I know the plans I have for you, declares the LORD, plans to prosper you and not to harm you, plans to give you hope and a future.",
-                reference: "Jeremiah 29:11"
+                verse: "For surely there is an end; and thine expectation shall not be cut off.",
+                reference: "Proverbs 23:18"
             )
         ]),
 
@@ -786,13 +786,13 @@ struct ContentData {
             Situation(
                 when: "When you're spiralling over your children",
                 reflection: "The same God who holds the universe holds your children. You can do everything right and still not control every outcome — and that is where trust begins. Give them to Him daily.",
-                verse: "Cast all your anxiety on him because he cares for you.",
+                verse: "Casting all your care upon him; for he careth for you.",
                 reference: "1 Peter 5:7"
             ),
             Situation(
                 when: "When what-ifs are keeping you up at night",
                 reflection: "What-ifs live in a future that may never come. God gives grace for today — not for the imagined tomorrows your mind creates at 2am. Stay here. He is here.",
-                verse: "Therefore take no thought for tomorrow: for tomorrow shall take thought for the things of itself.",
+                verse: "Take therefore no thought for the morrow: for the morrow shall take thought for the things of itself.",
                 reference: "Matthew 6:34"
             ),
             Situation(

@@ -34,35 +34,35 @@ struct HomeView: View {
         "overwhelmed": MomPromise(
             situation: "When you're overwhelmed",
             reflection: "You are not failing. You are carrying more than most could bear — and God sees every quiet act of love you give your family.",
-            verse: "Come to me, all you who are weary and burdened, and I will give you rest.",
+            verse: "Come unto me, all ye that labour and are heavy laden, and I will give you rest.",
             reference: "Matthew 11:28",
             category: "Overwhelmed"
         ),
         "worried": MomPromise(
             situation: "When worry won't let go",
             reflection: "The same God who holds the stars holds your children. You can release what you cannot control into hands far more capable than yours.",
-            verse: "Cast all your anxiety on him because he cares for you.",
+            verse: "Casting all your care upon him; for he careth for you.",
             reference: "1 Peter 5:7",
             category: "Worry"
         ),
         "tired": MomPromise(
             situation: "When you're running on empty",
             reflection: "Rest is not laziness — it is trust. God does not require you to pour from an empty vessel. He renews what the world depletes.",
-            verse: "He gives strength to the weary and increases the power of the weak.",
+            verse: "He giveth power to the faint; and to them that have no might he increaseth strength.",
             reference: "Isaiah 40:29",
             category: "Weariness"
         ),
         "grateful": MomPromise(
             situation: "When your heart is full",
             reflection: "Gratitude is a form of worship. Every good thing in your home is a fingerprint of God's faithfulness to you.",
-            verse: "Give thanks to the Lord, for he is good; his love endures forever.",
+            verse: "O give thanks unto the LORD, for he is good: for his mercy endureth for ever.",
             reference: "Psalm 107:1",
             category: "Joy"
         ),
         "lonely": MomPromise(
             situation: "When motherhood feels isolating",
             reflection: "You may feel unseen — but you are deeply known. God is present in the quiet, unwitnessed work of loving your children well.",
-            verse: "The Lord himself goes before you and will be with you; he will never leave you nor forsake you.",
+            verse: "And the LORD, he it is that doth go before thee; he will be with thee, he will not fail thee, neither forsake thee: fear not, neither be dismayed.",
             reference: "Deuteronomy 31:8",
             category: "Encouragement"
         )
@@ -344,7 +344,7 @@ struct HomeView: View {
                     .buttonStyle(PlainButtonStyle())
 
                     Button(action: {
-                        shareText = "\u{201C}\(currentPromise.verse)\u{201D}\n\u{2014} \(currentPromise.reference)\n\nShared from Dear Mom: Bible Promises"
+                        shareText = "\u{201C}\(currentPromise.verse)\u{201D}\n\u{2014} \(currentPromise.reference)\n\nShared from Bible for Moms"
                         showShareSheet = true
                     }) {
                         HStack(spacing: 7) {
