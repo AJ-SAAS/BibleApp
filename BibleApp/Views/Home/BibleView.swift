@@ -10,13 +10,17 @@ struct BibleBook: Identifiable {
     let chapterCount: Int
 }
 
-// MARK: - BibleView
+// MARK: - BibleView (the bookshelf)
 
 struct BibleView: View {
     @State private var searchText: String = ""
-    @State private var selectedBook: BibleBook? = nil
+    @State private var searching = false
+    @State private var shown = false
+    @FocusState private var searchFocused: Bool
+    @AppStorage(ReadingPosition.bookKey) private var lastBookName: String = ""
+    @AppStorage(ReadingPosition.chapterKey) private var lastChapter: Int = 0
 
-    let oldTestament: [BibleBook] = [
+    static let oldTestament: [BibleBook] = [
         BibleBook(name: "Genesis",        testament: "Old", abbreviation: "Gen",   chapterCount: 50),
         BibleBook(name: "Exodus",         testament: "Old", abbreviation: "Exod",  chapterCount: 40),
         BibleBook(name: "Leviticus",      testament: "Old", abbreviation: "Lev",   chapterCount: 27),
@@ -58,7 +62,7 @@ struct BibleView: View {
         BibleBook(name: "Malachi",        testament: "Old", abbreviation: "Mal",   chapterCount: 4)
     ]
 
-    let newTestament: [BibleBook] = [
+    static let newTestament: [BibleBook] = [
         BibleBook(name: "Matthew",        testament: "New", abbreviation: "Matt",  chapterCount: 28),
         BibleBook(name: "Mark",           testament: "New", abbreviation: "Mark",  chapterCount: 16),
         BibleBook(name: "Luke",           testament: "New", abbreviation: "Luke",  chapterCount: 24),
@@ -88,169 +92,298 @@ struct BibleView: View {
         BibleBook(name: "Revelation",     testament: "New", abbreviation: "Rev",   chapterCount: 22)
     ]
 
-    var allBooks: [BibleBook] { oldTestament + newTestament }
+    static var allBooks: [BibleBook] { oldTestament + newTestament }
+    static func book(named name: String) -> BibleBook? { allBooks.first { $0.name == name } }
 
-    var filteredOT: [BibleBook] {
-        searchText.isEmpty ? oldTestament :
-        oldTestament.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+    // Kept so older code that used these still works
+    var oldTestament: [BibleBook] { Self.oldTestament }
+    var newTestament: [BibleBook] { Self.newTestament }
+    var allBooks: [BibleBook] { Self.allBooks }
+
+    private let forYourHeart = ["Psalms", "Ruth", "John", "Proverbs", "Esther", "Philippians", "Isaiah"]
+
+    // MARK: Search
+
+    /// Finds books, and understands "Psalm 23" or "john 3".
+    private var results: (books: [BibleBook], jump: (BibleBook, Int)?) {
+        let q = searchText.trimmingCharacters(in: .whitespaces).lowercased()
+        guard !q.isEmpty else { return ([], nil) }
+        var namePart = q
+        var chapter: Int?
+        if let last = q.split(separator: " ").last, let n = Int(last), q.split(separator: " ").count > 1 {
+            chapter = n
+            namePart = q.split(separator: " ").dropLast().joined(separator: " ")
+        }
+        func matches(_ b: BibleBook) -> Bool {
+            let name = b.name.lowercased()
+            return name.hasPrefix(namePart) || name.contains(namePart) || (namePart == "psalm" && name == "psalms")
+        }
+        let books = Self.allBooks.filter(matches)
+        var jump: (BibleBook, Int)?
+        if let chapter, let b = books.first, chapter >= 1, chapter <= b.chapterCount { jump = (b, chapter) }
+        return (books, jump)
     }
 
-    var filteredNT: [BibleBook] {
-        searchText.isEmpty ? newTestament :
-        newTestament.filter { $0.name.localizedCaseInsensitiveContains(searchText) }
+    private func chapterName(_ book: BibleBook, _ n: Int) -> String {
+        book.name == "Psalms" ? "Psalm \(n)" : "\(book.name) \(n)"
     }
 
-    var isSearching: Bool { !searchText.isEmpty }
+    // MARK: Body
 
     var body: some View {
-        ZStack {
-            LinearGradient(
-                colors: [Color(hex: "#fde8e8"), Color(hex: "#fdf0f0"), Color(hex: "#ebe8f5")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
-
-            VStack(spacing: 0) {
-
-                // ── Search bar ───────────────────────────────
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass")
-                        .foregroundColor(.textSoft)
-                        .font(.system(size: 16))
-                    TextField("Search books of the Bible...", text: $searchText)
-                        .font(.system(size: 15))
-                        .foregroundColor(.textDark)
-                    if !searchText.isEmpty {
-                        Button(action: { searchText = "" }) {
-                            Image(systemName: "xmark.circle.fill")
-                                .foregroundColor(.textSoft)
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack {
+                    Text("Bible")
+                        .font(.mlSerif(40))
+                        .foregroundColor(.mlInk)
+                    Spacer()
+                    Button {
+                        Haptics.tap()
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) {
+                            searching.toggle()
+                            if !searching { searchText = "" }
                         }
+                        searchFocused = searching
+                    } label: {
+                        Image(systemName: searching ? "xmark" : "magnifyingglass")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.mlInk)
+                            .frame(width: 48, height: 48)
+                            .bfmGlass(Circle())
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(searching ? "Close search" : "Search")
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 13)
-                .background(Color.white)
-                .cornerRadius(16)
-                .shadow(color: Color(hex: "#f0c8c8").opacity(0.3), radius: 10, x: 0, y: 4)
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 16)
+                .padding(.horizontal, 24)
+                .padding(.top, 12)
 
-                // ── Book list ────────────────────────────────
-                ScrollView(showsIndicators: false) {
-                    VStack(alignment: .leading, spacing: 24) {
-
-                        // Old Testament
-                        if !filteredOT.isEmpty {
-                            testamentSection(
-                                title: "OLD TESTAMENT",
-                                subtitle: "\(oldTestament.count) books",
-                                books: filteredOT
-                            )
-                        }
-
-                        // New Testament
-                        if !filteredNT.isEmpty {
-                            testamentSection(
-                                title: "NEW TESTAMENT",
-                                subtitle: "\(newTestament.count) books",
-                                books: filteredNT
-                            )
-                        }
-
-                        // No results
-                        if filteredOT.isEmpty && filteredNT.isEmpty {
-                            VStack(spacing: 12) {
-                                Text("📖")
-                                    .font(.system(size: 40))
-                                Text("No books found for \"\(searchText)\"")
-                                    .font(.system(size: 14))
-                                    .foregroundColor(.textSoft)
-                            }
-                            .frame(maxWidth: .infinity)
-                            .padding(.top, 60)
-                        }
-                    }
-                    .padding(.horizontal, 20)
-                    .padding(.bottom, 100)
+                if searching {
+                    searchArea
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                } else {
+                    shelves
+                        .transition(.opacity)
                 }
             }
+            .padding(.bottom, 30)
         }
-        .navigationTitle("Bible Study")
-        .navigationBarTitleDisplayMode(.large)
-        .sheet(item: $selectedBook) { book in
-            BibleBookView(book: book)
+        .background(Color.mlCream.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear { shown = true }
+    }
+
+    // MARK: Shelves
+
+    private var shelves: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            continueCard
+                .padding(.horizontal, 24)
+                .padding(.top, 22)
+                .rise(shown, delay: 0.1)
+
+            shelf(title: "For your heart", sub: "Start here",
+                  books: forYourHeart.compactMap { Self.book(named: $0) })
+                .rise(shown, delay: 0.2)
+            shelf(title: "Old Testament", sub: "\(Self.oldTestament.count) books", books: Self.oldTestament)
+                .rise(shown, delay: 0.3)
+            shelf(title: "New Testament", sub: "\(Self.newTestament.count) books", books: Self.newTestament)
+                .rise(shown, delay: 0.35)
+
+            Text("King James Version")
+                .font(.mlSerif(14).italic())
+                .foregroundColor(Color(hex: "#8C7B70"))
+                .frame(maxWidth: .infinity)
+                .padding(.top, 20)
         }
     }
 
-    // MARK: - Testament Section
+    private var continueCard: some View {
+        let book = Self.book(named: lastBookName) ?? Self.book(named: "Psalms")!
+        let chapter = lastChapter > 0 ? lastChapter : 23
+        let isNew = lastBookName.isEmpty
+        return NavigationLink {
+            BibleChapterView(book: book, chapter: chapter)
+        } label: {
+            HStack(spacing: 18) {
+                BookCover(book: book, width: 120, height: 162,
+                          subtitle: book.name == "Psalms" ? "Psalm \(chapter)" : "Chapter \(chapter)", big: true)
+                    .floating()
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(isNew ? "A GOOD PLACE TO START" : "PICK UP WHERE YOU LEFT OFF")
+                        .font(.system(size: 11, weight: .bold))
+                        .tracking(1.5)
+                        .foregroundColor(.mlClay)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(MomNotes.title(book: book.name, chapter: chapter) ?? chapterName(book, chapter))
+                        .font(.mlSerif(25))
+                        .foregroundColor(.mlInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text(chapterName(book, chapter))
+                        .font(.system(size: 13.5))
+                        .foregroundColor(.mlInkSoft)
+                    Text(isNew ? "Start reading" : "Keep reading")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundColor(.mlPaper)
+                        .padding(.horizontal, 20)
+                        .frame(height: 44)
+                        .background(Capsule().fill(Color.mlClay))
+                        .padding(.top, 8)
+                }
+                Spacer(minLength: 0)
+            }
+        }
+        .buttonStyle(.plain)
+    }
 
-    private func testamentSection(title: String, subtitle: String, books: [BibleBook]) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-
-            // Section header
-            HStack(alignment: .bottom) {
+    private func shelf(title: String, sub: String, books: [BibleBook]) -> some View {
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .firstTextBaseline) {
                 Text(title)
-                    .font(.system(size: 10, weight: .semibold))
-                    .tracking(2.5)
-                    .foregroundColor(.textSoft)
+                    .font(.mlSerif(24))
+                    .foregroundColor(.mlInk)
                 Spacer()
-                Text(subtitle)
-                    .font(.system(size: 11))
-                    .foregroundColor(.textSoft)
+                Text(sub)
+                    .font(.system(size: 13))
+                    .foregroundColor(Color(hex: "#8C7B70"))
             }
+            .padding(.horizontal, 24)
 
-            // Book cards
-            VStack(spacing: 8) {
-                ForEach(books) { book in
-                    Button(action: { selectedBook = book }) {
-                        bookRow(book)
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: 16) {
+                    ForEach(books) { book in
+                        NavigationLink {
+                            BibleBookView(book: book)
+                        } label: {
+                            BookCover(book: book)
+                        }
+                        .buttonStyle(CoverPressStyle())
                     }
-                    .buttonStyle(PlainButtonStyle())
                 }
+                .padding(.horizontal, 24)
+                .padding(.top, 4)
+                .padding(.bottom, 24)
             }
         }
+        .padding(.top, 30)
     }
 
-    // MARK: - Book Row
+    // MARK: Search area
 
-    private func bookRow(_ book: BibleBook) -> some View {
-        HStack(spacing: 16) {
-
-            // Abbreviation badge
-            Text(book.abbreviation)
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.roseGold)
-                .frame(width: 46, height: 46)
-                .background(Color(hex: "#fff0f0"))
-                .cornerRadius(12)
-
-            // Name + chapter count
-            VStack(alignment: .leading, spacing: 3) {
-                Text(book.name)
-                    .font(.custom("Georgia", size: 17))
-                    .foregroundColor(.textDark)
-                Text("\(book.chapterCount) chapter\(book.chapterCount == 1 ? "" : "s")")
-                    .font(.system(size: 12))
-                    .foregroundColor(.textSoft)
+    private var searchArea: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundColor(.mlInkSoft)
+                TextField("Try “Psalm 23” or “John”", text: $searchText)
+                    .font(.system(size: 17))
+                    .foregroundColor(.mlInk)
+                    .focused($searchFocused)
+                    .autocorrectionDisabled()
+                    .textInputAutocapitalization(.words)
+                    .submitLabel(.search)
             }
+            .padding(.horizontal, 18)
+            .frame(height: 52)
+            .bfmGlass(Capsule())
+            .padding(.horizontal, 24)
+            .padding(.top, 18)
 
-            Spacer()
+            let r = results
+            VStack(spacing: 10) {
+                if let jump = r.jump {
+                    NavigationLink {
+                        BibleChapterView(book: jump.0, chapter: jump.1)
+                    } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "book.pages")
+                                .font(.system(size: 18))
+                                .foregroundColor(.mlPaper)
+                                .frame(width: 46, height: 46)
+                                .background(Circle().fill(Color.mlClay))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Open \(chapterName(jump.0, jump.1))")
+                                    .font(.mlSerif(20))
+                                    .foregroundColor(.mlInk)
+                                Text(MomNotes.title(book: jump.0.name, chapter: jump.1) ?? "Read now")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.mlInkSoft)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundColor(.mlInkSoft)
+                        }
+                        .padding(14)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.mlClayTint))
+                    }
+                    .buttonStyle(.plain)
+                }
 
-            Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundColor(.textSoft)
+                ForEach(r.books) { book in
+                    NavigationLink {
+                        BibleBookView(book: book)
+                    } label: {
+                        HStack(spacing: 14) {
+                            BookCover(book: book, width: 40, height: 54, showsTitle: false)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(book.name)
+                                    .font(.mlSerif(19))
+                                    .foregroundColor(.mlInk)
+                                Text("\(book.testament) Testament · \(book.chapterCount) chapter\(book.chapterCount == 1 ? "" : "s")")
+                                    .font(.system(size: 13))
+                                    .foregroundColor(.mlInkSoft)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right")
+                                .font(.system(size: 13, weight: .semibold))
+                                .foregroundColor(Color(hex: "#8C7B70"))
+                        }
+                        .padding(12)
+                        .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.mlPaper))
+                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: "#EFE4D6")))
+                    }
+                    .buttonStyle(.plain)
+                }
+
+                if !searchText.isEmpty && r.books.isEmpty {
+                    Text("No book called “\(searchText)”. Try a shorter name.")
+                        .font(.system(size: 15))
+                        .foregroundColor(.mlInkSoft)
+                        .padding(.top, 30)
+                        .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(.horizontal, 24)
+            .padding(.top, 18)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-        .background(Color.white)
-        .cornerRadius(18)
-        .shadow(color: Color(hex: "#f0c8c8").opacity(0.22), radius: 8, x: 0, y: 3)
     }
 }
 
-// MARK: - Preview
+// MARK: - Small helpers
+
+private struct CoverPressStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .animation(.spring(response: 0.25, dampingFraction: 0.7), value: configuration.isPressed)
+    }
+}
+
+private struct Floating: ViewModifier {
+    @State private var up = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    func body(content: Content) -> some View {
+        content
+            .offset(y: up ? -4 : 0)
+            .onAppear {
+                guard !reduceMotion else { return }
+                withAnimation(.easeInOut(duration: 3).repeatForever(autoreverses: true)) { up = true }
+            }
+    }
+}
+
+extension View {
+    func floating() -> some View { modifier(Floating()) }
+}
 
 #Preview {
     NavigationStack {
