@@ -38,9 +38,22 @@
 		925B562B2E411DD400C17F94 /* BibleAppUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BibleAppUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		92CD6568301A06DD007DB29B /* Exceptions for "BibleApp" folder in "BibleApp" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 925B56132E411DD200C17F94 /* BibleApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		925B56162E411DD200C17F94 /* BibleApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				92CD6568301A06DD007DB29B /* Exceptions for "BibleApp" folder in "BibleApp" target */,
+			);
 			path = BibleApp;
 			sourceTree = "<group>";
 		};
@@ -427,7 +440,9 @@
 				DEVELOPMENT_TEAM = 7ZX376GC28;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BibleApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible for Moms\nCloser to Christ: Daliy Bible Verses";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -461,7 +476,9 @@
 				DEVELOPMENT_TEAM = 7ZX376GC28;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BibleApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible for Moms\nCloser to Christ: Daliy Bible Verses";
+				INFOPLIST_KEY_LSApplicationCategoryType = "";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;

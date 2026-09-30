@@ -2,386 +2,430 @@
 //  PaywallView.swift
 //  Bible for Moms
 //
-//  Layout inspired by a reference Bible-app paywall: bold headline,
-//  checkmarked feature list, two package cards (best value highlighted),
-//  single CTA, footer links. No free-trial toggle. Kept in the app's
-//  warm/soft color theme rather than the reference's dark theme.
-//  Single screen — no scrolling.
+//  Simple and calm: a personal headline, four benefits, a rotating
+//  "why you'll keep going" card, two plan rows, one button.
+//  Real App Store prices and trial lengths, correct currency.
+//
+//  Works at the end of onboarding (pass onClose) and as a sheet (uses dismiss).
 //
 
 import SwiftUI
 import RevenueCat
 
-// MARK: - Colors
-extension Color {
-    static let bfmCream       = Color(red: 1.00, green: 0.973, blue: 0.941)
-    static let bfmBlush       = Color(red: 0.988, green: 0.894, blue: 0.894)
-    static let bfmPeach       = Color(red: 0.984, green: 0.847, blue: 0.769)
-    static let bfmRose        = Color(red: 0.910, green: 0.627, blue: 0.627)
-    static let bfmRoseDeep    = Color(red: 0.851, green: 0.490, blue: 0.490)
-    static let bfmBrown       = Color(red: 0.420, green: 0.310, blue: 0.310)
-    static let bfmBrownSoft   = Color(red: 0.549, green: 0.447, blue: 0.408)
-    static let bfmGold        = Color(red: 0.878, green: 0.706, blue: 0.471)
-}
-
 struct PaywallView: View {
-    @StateObject private var viewModel = PurchaseViewModel()
-    @State private var selectedPackage: Package?
-    @State private var logoAppeared = false
-    @State private var logoPulse = false
-
+    @EnvironmentObject private var viewModel: PurchaseViewModel
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    @StateObject private var answers = OnboardingAnswers()
 
-    var onCompletion: ((Bool) -> Void)? = nil
+    private let onCompletion: ((Bool) -> Void)?
+    private let onClose: (() -> Void)?
 
-    // Benefit-driven copy instead of feature labels.
-    private let features: [String] = [
-        "30-day journeys for every season of motherhood",
-        "A verse made for exactly how you're feeling today",
-        "Never lose the promise that spoke to your heart",
-        "A gentle nudge to meet God, even on the hard days"
-    ]
+    @State private var selectedID: String?
+
+    init(onCompletion: ((Bool) -> Void)? = nil, onClose: (() -> Void)? = nil) {
+        self.onCompletion = onCompletion
+        self.onClose = onClose
+    }
+
+    // MARK: - Plans
+
+    private var yearly: Package? { viewModel.annualPackage }
+    private var weekly: Package? { viewModel.weeklyPackage }
+
+    private var selected: Package? {
+        let all = [yearly, weekly].compactMap { $0 }
+        return all.first { $0.identifier == selectedID } ?? yearly ?? weekly
+    }
+
+    private var isYearly: Bool { selected?.packageType == .annual }
+    private var trialDays: Int? { viewModel.trialDays(for: selected) }
+    private var unit: String { isYearly ? "year" : "week" }
+    private var price: String { selected?.storeProduct.localizedPriceString ?? "" }
+
+    private var savingsPercent: Int? {
+        guard let y = yearly?.storeProduct.price, let w = weekly?.storeProduct.price else { return nil }
+        let year = NSDecimalNumber(decimal: y).doubleValue
+        let weeks = NSDecimalNumber(decimal: w).doubleValue * 52
+        guard weeks > 0, year < weeks else { return nil }
+        return Int(((1 - year / weeks) * 100).rounded(.down))
+    }
+
+    // MARK: - Copy
+
+    private var ctaTitle: String {
+        if let days = trialDays { return "Start my \(days) free days" }
+        return "Continue"
+    }
+
+    private var terms: String {
+        guard selected != nil else { return " " }
+        if let days = trialDays {
+            return "\(days) days free, then \(price)/\(unit). We'll remind you before it ends."
+        }
+        return "\(price)/\(unit), renews automatically."
+    }
+
+    private var carousel: [KeepGoingItem] {
+        [
+            KeepGoingItem(icon: "heart", tint: .mlClay, fill: .mlClayTint,
+                          title: "Made for Christian Women", sub: "Written for every season of life"),
+            KeepGoingItem(icon: "clock", tint: .mlClay, fill: .mlClayTint,
+                          title: "Just \(answers.minutesLabel.replacingOccurrences(of: "min", with: "minutes")) a day",
+                          sub: "The time you said you have"),
+            KeepGoingItem(icon: "bell", tint: Color(hex: "#8C6A2E"), fill: .mlGoldTint,
+                          title: "A gentle nudge at \(answers.reminderTimeLabel)",
+                          sub: answers.reminderIsEvening ? "Right when the house goes quiet" : "Right at your quiet moment"),
+            KeepGoingItem(icon: "leaf", tint: .mlSageDeep, fill: .mlSageTint,
+                          title: "Grace days built in", sub: "One missed day won't undo your streak")
+        ]
+    }
+
+    // MARK: - Body
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                backgroundGradient
+        ZStack {
+            MorningBackground()
 
-                VStack(spacing: 0) {
-                    topBar
-
-                    Spacer(minLength: 2)
-
-                    logo
-
-                    Spacer(minLength: 10)
-
-                    headline
-
-                    Spacer(minLength: 18)
-
-                    featureList
-
-                    Spacer(minLength: 18)
-
-                    packageSelector
-
-                    Spacer(minLength: 16)
-
-                    continueButton
-
-                    cancelAnytimeText
-
-                    footerLinks
+            VStack(spacing: 0) {
+                HStack {
+                    GlassCircleButton(systemName: "xmark", label: "Close") { close() }
+                    Spacer()
+                    Button("Restore") { Task { await viewModel.restorePurchases() } }
+                        .font(.system(size: 14))
+                        .foregroundColor(.mlInkSoft)
+                        .frame(height: 44)
                 }
-                .padding(.horizontal, 24)
-                .frame(height: geo.size.height)
+
+                // Fits on screen: the top content sits centered in the free space,
+                // so there's no empty gap under the carousel. Small phones: it scrolls.
+                ViewThatFits(in: .vertical) {
+                    VStack(spacing: 0) {
+                        Spacer(minLength: 0)
+                        topContent
+                        Spacer(minLength: 0)
+                    }
+                    ScrollView(showsIndicators: false) {
+                        topContent
+                    }
+                }
+
+                planRows
+                    .padding(.top, 4)
+
+                HStack(spacing: 6) {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: 12, weight: .bold))
+                        .foregroundColor(.mlSageDeep)
+                    Text("No commitment, cancel anytime.")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundColor(Color(hex: "#3E4A3B"))
+                }
+                .padding(.top, 14)
+
+                PrimaryButton(viewModel.isLoading ? "One moment..." : ctaTitle,
+                              enabled: selected != nil && !viewModel.isLoading) {
+                    Task { await buy() }
+                }
+                .padding(.top, 12)
+
+                Text(terms)
+                    .font(.system(size: 12.5))
+                    .foregroundColor(.mlInkSoft)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 10)
+
+                HStack(spacing: 12) {
+                    Button("Terms") { openURL(URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) }
+                    Text("·")
+                    Button("Privacy") { openURL(URL(string: "https://www.thedailybible.app/r/privacy")!) }
+                }
+                .font(.system(size: 12))
+                .foregroundColor(.mlInkSoft)
+                .padding(.top, 6)
             }
+            .padding(.horizontal, 24)
+            .padding(.bottom, 8)
         }
-        .onReceive(viewModel.$currentOffering) { _ in selectDefaultPackageIfNeeded() }
-        .onChange(of: viewModel.isPremium) { _, isPremium in
-            if isPremium {
-                onCompletion?(true)
-                dismiss()
-            }
-        }
-        .task { selectDefaultPackageIfNeeded() }
         .onAppear {
-            // Stronger pre-selection guarantee
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                selectDefaultPackageIfNeeded()
+            if viewModel.isPremium { close() }
+        }
+        .onChange(of: viewModel.isPremium) { _, premium in
+            if premium {
+                onCompletion?(true)
+                close()
             }
         }
         .alert("Something went wrong", isPresented: errorBinding) {
             Button("OK", role: .cancel) { viewModel.errorMessage = nil }
-        } message: { Text(viewModel.errorMessage ?? "Please try again.") }
+        } message: {
+            Text(viewModel.errorMessage ?? "Please try again.")
+        }
     }
 
-    private var errorBinding: Binding<Bool> {
-        Binding(get: { viewModel.errorMessage != nil }, set: { if !$0 { viewModel.errorMessage = nil }})
-    }
+    // MARK: - Pieces
 
-    // Prefers annual — made more robust
-    private func selectDefaultPackageIfNeeded() {
-        guard selectedPackage == nil, let offering = viewModel.currentOffering, !offering.availablePackages.isEmpty else {
-            return
-        }
-        
-        if let annual = viewModel.annualPackage {
-            selectedPackage = annual
-            return
-        }
-        
-        if let annualFallback = offering.availablePackages.first(where: { $0.packageType == .annual }) {
-            selectedPackage = annualFallback
-            return
-        }
-        
-        if let yearly = offering.availablePackages.first(where: {
-            $0.packageType == .annual ||
-            $0.identifier.lowercased().contains("annual") ||
-            $0.identifier.lowercased().contains("year")
-        }) {
-            selectedPackage = yearly
-            return
-        }
-        
-        selectedPackage = viewModel.weeklyPackage ?? offering.availablePackages.first
-    }
+    private var topContent: some View {
+        VStack(spacing: 0) {
+            headline
+                .padding(.top, 10)
 
-    // MARK: - Background (Cooler & Softer Gradient)
-    private var backgroundGradient: some View {
-        LinearGradient(
-            colors: [
-                Color.bfmCream,
-                Color(red: 0.98, green: 0.92, blue: 0.95),   // Soft cool pink
-                Color(red: 0.95, green: 0.88, blue: 0.97)    // Light lavender
-            ],
-            startPoint: .top,
-            endPoint: .bottom
-        )
-        .ignoresSafeArea()
-    }
-
-    // MARK: - Top bar
-    private var topBar: some View {
-        HStack {
-            Button { dismiss() } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.bfmBrownSoft)
-                    .padding(9)
-                    .background(Color.white.opacity(0.6))
-                    .clipShape(Circle())
+            VStack(alignment: .leading, spacing: 14) {
+                ForEach(answers.paywallBenefits, id: \.self) { benefit in
+                    HStack(spacing: 12) {
+                        Circle().fill(Color.mlClay)
+                            .frame(width: 24, height: 24)
+                            .overlay(Image(systemName: "checkmark")
+                                .font(.system(size: 11, weight: .heavy))
+                                .foregroundColor(.mlPaper))
+                        Text(benefit)
+                            .font(.system(size: 17))
+                            .foregroundColor(.mlInk)
+                    }
+                }
             }
-            Spacer()
+            .padding(.top, 26)
+
+            Text("WHY YOU'LL KEEP GOING")
+                .font(.system(size: 11, weight: .bold))
+                .tracking(1.6)
+                .foregroundColor(.mlClay)
+                .padding(.top, 30)
+
+            KeepGoingCarousel(items: carousel)
+                .padding(.top, 10)
         }
-        .padding(.top, 8)
+        .frame(maxWidth: .infinity)
     }
 
-    // MARK: - Logo
-    private var logo: some View {
-        ZStack {
-            RoundedRectangle(cornerRadius: 20, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [Color.bfmRose.opacity(0.35), Color.bfmRoseDeep.opacity(0.45)],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .frame(width: 92, height: 92)
-                .shadow(color: Color.bfmRoseDeep.opacity(0.25), radius: 10, y: 5)
-
-            Image("Bibleformomslogo")
-                .resizable()
-                .scaledToFit()
-                .frame(height: 74)
-                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-        }
-        .scaleEffect(logoAppeared ? (logoPulse ? 1.04 : 1.0) : 0.7)
-        .opacity(logoAppeared ? 1 : 0)
-        .onAppear {
-            withAnimation(.spring(response: 0.55, dampingFraction: 0.65)) {
-                logoAppeared = true
-            }
-            withAnimation(.easeInOut(duration: 2.2).repeatForever(autoreverses: true).delay(0.6)) {
-                logoPulse = true
-            }
-        }
-    }
-
-    // MARK: - Headline
     private var headline: some View {
-        Text("Never Miss a Moment\nof Faith")
-            .font(.system(size: 27, weight: .bold, design: .serif))
-            .foregroundColor(.bfmBrown)
+        let name = answers.trimmedName
+        let lead = name.isEmpty ? "You're ready for " : "\(name), you're ready for "
+        return (Text(lead) + Text("30 days of \(answers.focusWord)").italic().foregroundColor(.mlClay))
+            .font(.mlSerif(30))
+            .foregroundColor(.mlInk)
             .multilineTextAlignment(.center)
-            .frame(maxWidth: .infinity, alignment: .center)
+            .lineSpacing(2)
             .fixedSize(horizontal: false, vertical: true)
     }
 
-    // MARK: - Feature list
-    private var featureList: some View {
-        VStack(alignment: .leading, spacing: 16) {
-            ForEach(features, id: \.self) { feature in
-                HStack(spacing: 12) {
-                    ZStack {
-                        Circle().fill(Color.bfmRoseDeep).frame(width: 28, height: 28)
-                        Image(systemName: "checkmark")
-                            .font(.system(size: 13, weight: .heavy))
-                            .foregroundColor(.white)
-                    }
-                    Text(feature)
-                        .font(.system(size: 15, weight: .medium))
-                        .foregroundColor(.bfmBrown)
-                        .fixedSize(horizontal: false, vertical: true)
+    @ViewBuilder
+    private var planRows: some View {
+        if yearly == nil && weekly == nil {
+            if viewModel.isLoading {
+                ProgressView().tint(.mlClay).frame(height: 130)
+            } else {
+                Button("Couldn't load plans. Tap to retry.") { Task { await viewModel.loadOfferings() } }
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundColor(.mlClay)
+                    .frame(height: 130)
+            }
+        } else {
+            VStack(spacing: 10) {
+                if let yearly {
+                    planRow(yearly, badge: "BEST VALUE" + (savingsPercent.map { " · SAVE \($0)%" } ?? ""))
+                }
+                if let weekly {
+                    planRow(weekly, badge: nil)
                 }
             }
-        }
-        .frame(maxWidth: .infinity, alignment: .center)
-    }
-
-    // MARK: - Package selector
-    private var packageSelector: some View {
-        VStack(spacing: 12) {
-            if let offering = viewModel.currentOffering {
-                ForEach(offering.availablePackages, id: \.identifier) { package in
-                    PackageCard(package: package, isSelected: selectedPackage?.identifier == package.identifier)
-                        .onTapGesture {
-                            withAnimation(.easeOut(duration: 0.15)) {
-                                selectedPackage = package
-                            }
-                        }
-                }
-            } else if viewModel.isLoading {
-                ProgressView().tint(.bfmRoseDeep)
-            }
+            .padding(.top, 10)   // room for the badge
         }
     }
 
-    // MARK: - Continue button (More "Pop")
-    private var continueButton: some View {
-        Button {
-            guard let package = selectedPackage else { return }
-            Task { await viewModel.purchase(package) }
+    private func planRow(_ package: Package, badge: String?) -> some View {
+        let on = package.identifier == selected?.identifier
+        let annual = package.packageType == .annual
+        let days = viewModel.trialDays(for: package)
+
+        return Button {
+            Haptics.select()
+            withAnimation(.easeInOut(duration: 0.2)) { selectedID = package.identifier }
         } label: {
-            HStack {
-                if viewModel.isLoading {
-                    ProgressView().tint(.white)
-                } else {
-                    Text("Continue")
-                        .font(.system(size: 17, weight: .bold))
-                    Image(systemName: "chevron.right")
-                        .font(.system(size: 14, weight: .bold))
+            HStack(spacing: 12) {
+                ZStack {
+                    if on {
+                        Circle().fill(Color.mlClay)
+                        Image(systemName: "checkmark").font(.system(size: 10, weight: .heavy)).foregroundColor(.mlPaper)
+                    } else {
+                        Circle().stroke(Color.mlLine, lineWidth: 1.5)
+                    }
+                }
+                .frame(width: 22, height: 22)
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: 8) {
+                        Text(annual ? "Yearly" : "Weekly")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundColor(.mlInk)
+                        if let days {
+                            Text("\(days) DAYS FREE")
+                                .font(.system(size: 10.5, weight: .bold))
+                                .foregroundColor(Color(hex: "#3E4A3B"))
+                                .padding(.horizontal, 7)
+                                .padding(.vertical, 2)
+                                .background(Capsule().fill(Color.mlSageTint))
+                        }
+                    }
+                    Text(annual ? (package.storeProduct.localizedPricePerWeek.map { "Just \($0) a week" } ?? "Best value")
+                                : "Flexible, week to week")
+                        .font(.system(size: 12.5))
+                        .foregroundColor(.mlInkSoft)
+                }
+
+                Spacer(minLength: 8)
+
+                (Text(package.storeProduct.localizedPriceString).font(.mlSerif(20))
+                 + Text(annual ? "/yr" : "/wk").font(.system(size: 12)).foregroundColor(.mlInkSoft))
+                    .foregroundColor(.mlInk)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .padding(.horizontal, 16)
+            .frame(height: 62)
+            .background(RoundedRectangle(cornerRadius: 20).fill(on ? Color.mlPaper : Color.mlPaper.opacity(0.6)))
+            .overlay(RoundedRectangle(cornerRadius: 20).stroke(on ? Color.mlClay : Color.white.opacity(0.95), lineWidth: on ? 2 : 1))
+            .shadow(color: on ? Color.mlClay.opacity(0.14) : .clear, radius: 10, y: 8)
+            .overlay(alignment: .topTrailing) {
+                if let badge {
+                    Text(badge)
+                        .font(.system(size: 10.5, weight: .bold))
+                        .tracking(0.4)
+                        .foregroundColor(.mlPaper)
+                        .padding(.horizontal, 9)
+                        .padding(.vertical, 3)
+                        .background(Capsule().fill(Color.mlClay))
+                        .offset(x: -14, y: -10)
                 }
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 16)
-            .background(
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.98, green: 0.45, blue: 0.55),  // Vibrant rose
-                        Color(red: 0.85, green: 0.25, blue: 0.45)   // Deeper rich rose
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                )
-            )
-            .foregroundColor(.white)
-            .clipShape(Capsule())
-            .shadow(color: Color(red: 0.85, green: 0.25, blue: 0.45).opacity(0.4), radius: 12, y: 6)
         }
-        .disabled(selectedPackage == nil || viewModel.isLoading)
-        .padding(.top, 4)
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
-    private var cancelAnytimeText: some View {
-        Text("No commitment, Cancel anytime")
-            .font(.system(size: 13, weight: .medium))
-            .foregroundColor(.bfmBrownSoft)
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 8)
-    }
+    // MARK: - Actions
 
-    // MARK: - Footer links
-    private var footerLinks: some View {
-        HStack(spacing: 14) {
-            Button { openURL(URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) } label: {
-                Text("Terms of use").font(.system(size: 12)).foregroundColor(.bfmBrownSoft)
-            }
-            Text("·").foregroundColor(.bfmBrownSoft)
-            Button { openURL(URL(string: "https://www.faithformoms.com/r/privacy")!) } label: {
-                Text("Privacy policy").font(.system(size: 12)).foregroundColor(.bfmBrownSoft)
-            }
-            Text("·").foregroundColor(.bfmBrownSoft)
-            Button { Task { await viewModel.restorePurchases() } } label: {
-                Text(viewModel.isLoading ? "Restoring…" : "Restore")
-                    .font(.system(size: 12)).foregroundColor(.bfmBrownSoft)
+    private func buy() async {
+        guard let package = selected else { return }
+        let days = trialDays
+        let ok = await viewModel.purchase(package)
+        // Keep our promise: remind her before a free trial turns into a paid plan.
+        if ok, let days, await Reminders.requestPermission() {
+            let before = days >= 7 ? 2 : 1
+            if let date = Calendar.current.date(byAdding: .day, value: days - before, to: Date()) {
+                Reminders.scheduleTrialEnding(on: date, daysLeft: before)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .center)
-        .padding(.top, 12)
-        .padding(.bottom, 10)
+    }
+
+    private func close() {
+        if let onClose { onClose() } else { dismiss() }
+    }
+
+    private var errorBinding: Binding<Bool> {
+        Binding(get: { viewModel.errorMessage != nil },
+                set: { if !$0 { viewModel.errorMessage = nil } })
     }
 }
 
-// MARK: - Package Card
-private struct PackageCard: View {
-    let package: Package
-    let isSelected: Bool
+// MARK: - "Why you'll keep going" carousel
 
-    private var isYearly: Bool { package.packageType == .annual }
+struct KeepGoingItem: Hashable {
+    let icon: String
+    let tint: Color
+    let fill: Color
+    let title: String
+    let sub: String
+}
+
+/// Shows one message at a time. The old one fully fades out
+/// before the next fades in, so text never overlaps. Swipe to move.
+struct KeepGoingCarousel: View {
+    let items: [KeepGoingItem]
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var index = 0
+    @State private var visible = true
+    @State private var direction: CGFloat = 1
 
     var body: some View {
-        ZStack(alignment: .topTrailing) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(isYearly ? "12-Month Access" : "Weekly Access")
-                        .font(.system(size: 16, weight: .bold))
-                        .foregroundColor(.bfmBrown)
-
-                    Text(isYearly ? "Billed yearly at $49.99" : "$4.99 per week")
-                        .font(.system(size: 13))
-                        .foregroundColor(.bfmBrownSoft)
-
-                    if isYearly {
-                        Text("Just $0.96/week — cancel anytime")
-                            .font(.system(size: 11.5))
-                            .foregroundColor(.bfmBrownSoft.opacity(0.85))
+        VStack(spacing: 10) {
+            ZStack(alignment: .leading) {
+                if items.indices.contains(index) {
+                    let item = items[index]
+                    HStack(spacing: 14) {
+                        Image(systemName: item.icon)
+                            .font(.system(size: 18))
+                            .foregroundColor(item.tint)
+                            .frame(width: 42, height: 42)
+                            .background(Circle().fill(item.fill))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.title)
+                                .font(.system(size: 15.5, weight: .semibold))
+                                .foregroundColor(.mlInk)
+                            Text(item.sub)
+                                .font(.system(size: 13.5))
+                                .foregroundColor(.mlInkSoft)
+                        }
+                        Spacer(minLength: 0)
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-                ZStack {
-                    if isSelected {
-                        Circle()
-                            .fill(Color.bfmRoseDeep)
-                            .frame(width: 26, height: 26)
-                            .overlay(
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 14, weight: .bold))
-                                    .foregroundColor(.white)
-                            )
-                    } else {
-                        Circle()
-                            .stroke(Color.bfmBrownSoft.opacity(0.5), lineWidth: 1.5)
-                            .frame(width: 26, height: 26)
-                    }
+                    .padding(.horizontal, 18)
+                    .opacity(visible ? 1 : 0)
+                    .offset(x: visible ? 0 : -16 * direction)
                 }
             }
-            .padding(16)
-            .background(
-                RoundedRectangle(cornerRadius: 16)
-                    .fill(
-                        isSelected
-                        ? AnyShapeStyle(
-                            LinearGradient(
-                                colors: [Color.bfmBlush.opacity(0.9), Color.bfmPeach.opacity(0.7)],
-                                startPoint: .topLeading, endPoint: .bottomTrailing
-                            )
-                          )
-                        : AnyShapeStyle(Color.white.opacity(0.4))
-                    )
+            .frame(maxWidth: .infinity, minHeight: 76, maxHeight: 76)
+            .background(RoundedRectangle(cornerRadius: 22).fill(Color.mlPaper.opacity(0.85)))
+            .overlay(RoundedRectangle(cornerRadius: 22).stroke(Color.white.opacity(0.95), lineWidth: 1))
+            .shadow(color: Color.mlClay.opacity(0.08), radius: 12, y: 8)
+            .contentShape(Rectangle())
+            .gesture(
+                DragGesture(minimumDistance: 20).onEnded { value in
+                    if value.translation.width < -30 { go(to: index + 1, direction: 1) }
+                    if value.translation.width > 30 { go(to: index - 1, direction: -1) }
+                }
             )
-            .overlay(RoundedRectangle(cornerRadius: 16).stroke(isSelected ? Color.bfmRoseDeep : Color.bfmBrownSoft.opacity(0.2), lineWidth: isSelected ? 2 : 1))
+            .accessibilityElement(children: .combine)
 
-            if isYearly {
-                Text("Save 81%")
-                    .font(.system(size: 12, weight: .bold))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(Color.bfmRoseDeep)
-                    .foregroundColor(.white)
-                    .clipShape(Capsule())
-                    .offset(x: 10, y: -14)
+            HStack(spacing: 7) {
+                ForEach(items.indices, id: \.self) { i in
+                    Circle()
+                        .fill(i == index ? Color.mlClay : Color(hex: "#D9CCBE"))
+                        .frame(width: 7, height: 7)
+                }
             }
+            .animation(.easeInOut(duration: 0.25), value: index)
+        }
+        .task {
+            guard !reduceMotion else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                if Task.isCancelled { break }
+                await MainActor.run { go(to: index + 1, direction: 1) }
+            }
+        }
+    }
+
+    private func go(to newIndex: Int, direction dir: CGFloat) {
+        guard !items.isEmpty else { return }
+        let target = (newIndex % items.count + items.count) % items.count
+        direction = dir
+        // 1. fade the current one out
+        withAnimation(.easeIn(duration: 0.25)) { visible = false }
+        // 2. swap while nothing is showing, then fade the new one in from the other side
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) {
+                index = target
+                direction = -dir
+            }
+            withAnimation(.easeOut(duration: 0.3)) { visible = true }
         }
     }
 }
 
-// MARK: - Preview
 #Preview {
     PaywallView()
+        .environmentObject(PurchaseViewModel())
 }
