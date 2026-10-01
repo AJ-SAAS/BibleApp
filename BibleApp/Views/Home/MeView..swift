@@ -77,6 +77,11 @@ struct MeView: View {
                 .padding(.horizontal, 20)
                 .rise(shown, delay: 0.35)
 
+                sectionTitle("YOUR PLAN")
+                SubscriptionCard()
+                    .padding(.horizontal, 20)
+                    .rise(shown, delay: 0.4)
+
                 sectionTitle("YOUR QUIET TIME")
                 VStack(spacing: 0) {
                     Button { editingReminder = true } label: {
@@ -89,7 +94,7 @@ struct MeView: View {
                     NavigationLink {
                         SettingsView()
                     } label: {
-                        row(icon: "gearshape.fill", title: "Settings, subscription & help", detail: nil)
+                        row(icon: "gearshape.fill", title: "Settings & help", detail: nil)
                     }
                     .buttonStyle(.plain)
                 }

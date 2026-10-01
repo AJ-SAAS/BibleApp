@@ -78,13 +78,6 @@ struct GracePauseView: View {
                         .scaleEffect(dawn ? 1 : 0.92)
                         .opacity(dawn ? 1 : 0)
 
-                    if !finished {
-                        todoCard
-                            .opacity(dissolve ? 0 : (cardIn ? 1 : 0))
-                            .blur(radius: dissolve ? 14 : 0)
-                            .scaleEffect(dissolve ? 1.08 : (cardIn ? 1 : 0.96))
-                            .offset(y: dissolve ? -24 : (cardIn ? 0 : 10))
-                    }
                 }
                 .frame(height: archHeight)
                 .padding(.top, visualTop)
@@ -114,10 +107,21 @@ struct GracePauseView: View {
             }
             .padding(.horizontal, 28)
 
+            // The to-do list: big, right in the middle of the screen
+            if !finished {
+                todoCard
+                    .opacity(dissolve ? 0 : (cardIn ? 1 : 0))
+                    .blur(radius: dissolve ? 16 : 0)
+                    .scaleEffect(dissolve ? 1.1 : (cardIn ? 1 : 0.94))
+                    .offset(y: dissolve ? -40 : (cardIn ? 0 : 14))
+            }
+
             if let start = petalsStart {
-                PetalShower(start: start, count: 22, originFromTop: visualTop + archHeight / 2)
-                    .allowsHitTesting(false)
-                    .ignoresSafeArea()
+                GeometryReader { geo in
+                    PetalShower(start: start, count: 26, originFromTop: geo.size.height / 2)
+                }
+                .allowsHitTesting(false)
+                .ignoresSafeArea()
             }
         }
         .contentShape(Rectangle())
@@ -126,38 +130,39 @@ struct GracePauseView: View {
     }
 
     private var todoCard: some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 20) {
             Text("My to-do list for God")
-                .font(.mlSerif(17)).italic()
+                .font(.mlSerif(26)).italic()
                 .foregroundColor(.mlInk)
+                .padding(.bottom, 4)
             ForEach(Array(items.enumerated()), id: \.offset) { i, item in
-                HStack(spacing: 10) {
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(Color(hex: "#C9B8A8"), lineWidth: 1.4)
-                        .frame(width: 16, height: 16)
+                HStack(spacing: 14) {
+                    RoundedRectangle(cornerRadius: 6)
+                        .stroke(Color(hex: "#C9B8A8"), lineWidth: 1.8)
+                        .frame(width: 24, height: 24)
                     Text(item)
-                        .font(.system(size: 15))
+                        .font(.system(size: 21))
                         .foregroundColor(i < struck ? Color.mlInkSoft.opacity(0.6) : .mlInk)
                         .overlay(alignment: .leading) {
                             // Hand-drawn strike line that draws left to right
                             GeometryReader { geo in
                                 Capsule()
                                     .fill(Color.mlClay.opacity(0.85))
-                                    .frame(width: i < struck ? geo.size.width + 6 : 0, height: 1.8)
-                                    .offset(x: -3, y: geo.size.height / 2)
+                                    .frame(width: i < struck ? geo.size.width + 8 : 0, height: 2.6)
+                                    .offset(x: -4, y: geo.size.height / 2)
                                     .rotationEffect(.degrees(-1.5))
                             }
                         }
                 }
             }
         }
-        .padding(.horizontal, 22)
-        .padding(.vertical, 20)
-        .frame(width: 240, alignment: .leading)
+        .padding(.horizontal, 30)
+        .padding(.vertical, 30)
+        .frame(width: 320, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 18)
+            RoundedRectangle(cornerRadius: 24)
                 .fill(Color.mlPaper)
-                .shadow(color: Color.mlClay.opacity(0.14), radius: 16, y: 10)
+                .shadow(color: Color.mlClay.opacity(0.16), radius: 24, y: 14)
         )
         .rotationEffect(.degrees(-2))
         .accessibilityHidden(true)

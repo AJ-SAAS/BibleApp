@@ -4,7 +4,8 @@ import FirebaseAuth
 struct SettingsView: View {
     @EnvironmentObject var authState: AuthenticationState
     @StateObject private var viewModel = AuthViewModel()
-    @StateObject private var purchaseViewModel = PurchaseViewModel()
+    @EnvironmentObject private var purchaseViewModel: PurchaseViewModel
+    @Environment(\.dismiss) private var dismiss
     @State private var name: String = ""
     @State private var ageRange: String = ""
     @State private var email: String = ""
@@ -18,7 +19,6 @@ struct SettingsView: View {
     @State private var showDeleteConfirmation: Bool = false
     @State private var deletionError: String?
     @State private var isDeleting: Bool = false
-    @State private var showPaywall: Bool = false
 
     let ageRanges = ["13–17", "18–24", "25–34", "35–44", "45–54", "55+"]
     let denominations = ["Orthodox", "Catholic", "Baptist", "Methodist", "Pentecostal", "Other"]
@@ -32,7 +32,6 @@ struct SettingsView: View {
     private let websiteURL = URL(string: "https://www.faithformoms.com/")!
     private let termsOfUseURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     private let supportEmailURL = URL(string: "mailto:ajay@ajaysharma.co?subject=Daily%20Bible%20App%20Support")!
-    private let manageSubscriptionURL = URL(string: "https://apps.apple.com/account/subscriptions")!
 
     private let userDefaults = UserDefaults.standard
     private let nameKey = "UserName"
@@ -47,7 +46,7 @@ struct SettingsView: View {
     private let biggestChallengeKey = "UserBiggestChallenge"
 
     init() {
-        _name = State(initialValue: UserDefaults.standard.string(forKey: "UserName") ?? "")
+        _name = State(initialValue: UserDefaults.standard.string(forKey: OBKey.name) ?? UserDefaults.standard.string(forKey: "UserName") ?? "")
         _ageRange = State(initialValue: UserDefaults.standard.string(forKey: "UserAgeGroup") ?? "")
         _email = State(initialValue: UserDefaults.standard.string(forKey: "UserEmail") ?? (Auth.auth().currentUser?.email ?? ""))
         _denomination = State(initialValue: UserDefaults.standard.string(forKey: "UserFaithBackground") ?? "")
@@ -61,69 +60,38 @@ struct SettingsView: View {
 
     var body: some View {
         ZStack {
-            LinearGradient(
-                colors: [Color(hex: "#fde8e8"), Color(hex: "#fdf0f0"), Color(hex: "#ebe8f5")],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-            .ignoresSafeArea()
+            Color.mlCream.ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 24) {
 
                     // ── Page title ───────────────────────────
-                    VStack(spacing: 4) {
+                    HStack {
+                        Button { dismiss() } label: {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundColor(.mlInk)
+                                .frame(width: 46, height: 46)
+                                .bfmGlass(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Back")
+                        Spacer()
+                    }
+                    .padding(.top, 6)
+
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("Settings")
-                            .font(.custom("Georgia", size: 30))
-                            .italic()
-                            .foregroundColor(.textDark)
-                        Text("Manage your account & preferences")
-                            .font(.system(size: 13))
-                            .foregroundColor(.textSoft)
+                            .font(.mlSerif(36))
+                            .foregroundColor(.mlInk)
+                        Text("Your plan, your account, and help")
+                            .font(.system(size: 14))
+                            .foregroundColor(.mlInkSoft)
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, 20)
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
-                    // ── Subscription section ─────────────────
-                    settingsCard {
-                        sectionHeader("Subscription", icon: "sparkles")
-
-                        subscriptionStatusRow
-
-                        divider()
-
-                        if purchaseViewModel.isPremium {
-                            Link(destination: manageSubscriptionURL) {
-                                actionRow(label: "Manage Subscription", icon: "creditcard", color: .roseGold)
-                            }
-                        } else {
-                            Button(action: { showPaywall = true }) {
-                                actionRow(label: "Upgrade to Premium", icon: "sparkles", color: .roseGold)
-                            }
-                            .buttonStyle(PlainButtonStyle())
-                        }
-
-                        divider()
-
-                        Button(action: {
-                            Task { await purchaseViewModel.restorePurchases() }
-                        }) {
-                            actionRow(
-                                label: purchaseViewModel.isLoading ? "Restoring…" : "Restore Purchases",
-                                icon: "arrow.clockwise",
-                                color: .textDark
-                            )
-                        }
-                        .buttonStyle(PlainButtonStyle())
-                        .disabled(purchaseViewModel.isLoading)
-
-                        if let error = purchaseViewModel.errorMessage {
-                            Text(error)
-                                .font(.system(size: 13))
-                                .foregroundColor(.red)
-                                .padding(.top, 4)
-                        }
-                    }
+                    // ── Your plan (same card as the Me tab) ───
+                    SubscriptionCard()
 
                     // ── Account section ──────────────────────
                     if authState.isAuthenticated {
@@ -168,14 +136,14 @@ struct SettingsView: View {
                                 UserDefaults.standard.set(false, forKey: "hasCompletedOnboarding")
                                 UserDefaults.standard.set(false, forKey: "hasCompletedOnboardingQuestions")
                             }) {
-                                actionRow(label: "Sign Out", icon: "arrow.right.circle", color: .roseGold)
+                                actionRow(label: "Sign Out", icon: "arrow.right.circle", color: .mlClay)
                             }
                             .buttonStyle(PlainButtonStyle())
 
                             divider()
 
                             Button(action: { showDeleteConfirmation = true }) {
-                                actionRow(label: "Delete Account", icon: "trash", color: Color.red.opacity(0.7))
+                                actionRow(label: "Delete Account", icon: "trash", color: Color(hex: "#B5483A"))
                             }
                             .buttonStyle(PlainButtonStyle())
                             .disabled(isDeleting)
@@ -184,7 +152,7 @@ struct SettingsView: View {
                         if let error = deletionError {
                             Text(error)
                                 .font(.system(size: 13))
-                                .foregroundColor(.red)
+                                .foregroundColor(Color(hex: "#B5483A"))
                                 .padding(.horizontal, 20)
                         }
 
@@ -194,7 +162,7 @@ struct SettingsView: View {
 
                             Text("You're browsing as a guest. Sign in to save your profile and unlock more features.")
                                 .font(.system(size: 14))
-                                .foregroundColor(.textSoft)
+                                .foregroundColor(.mlInkSoft)
                                 .lineSpacing(5)
                                 .padding(.top, 4)
 
@@ -209,8 +177,7 @@ struct SettingsView: View {
                                     .foregroundColor(.white)
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 14)
-                                    .background(Color.roseGold)
-                                    .cornerRadius(14)
+                                    .background(Capsule().fill(Color.mlClay))
                             }
                             .buttonStyle(PlainButtonStyle())
                             .padding(.top, 8)
@@ -232,20 +199,14 @@ struct SettingsView: View {
 
                     Text("Dear Mom · Bible for Moms")
                         .font(.system(size: 11))
-                        .foregroundColor(.textSoft)
+                        .foregroundColor(.mlInkSoft)
                         .padding(.bottom, 40)
                 }
                 .padding(.horizontal, 20)
             }
         }
         .navigationTitle("")
-        .navigationBarHidden(true)
-        .sheet(isPresented: $showPaywall) {
-            PaywallView()
-        }
-        .task {
-            await purchaseViewModel.refreshPremiumStatus()
-        }
+        .toolbar(.hidden, for: .navigationBar)
         .alert("Delete Account", isPresented: $showDeleteConfirmation) {
             Button("Cancel", role: .cancel) { showDeleteConfirmation = false }
             Button("Delete", role: .destructive) {
@@ -272,36 +233,14 @@ struct SettingsView: View {
     // MARK: - Reusable Components
 
     @ViewBuilder
-    private var subscriptionStatusRow: some View {
-        HStack(spacing: 12) {
-            Image(systemName: purchaseViewModel.isPremium ? "checkmark.seal.fill" : "seal")
-                .font(.system(size: 15))
-                .foregroundColor(purchaseViewModel.isPremium ? .roseGold : .textSoft)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(purchaseViewModel.isPremium ? "Premium" : "Free Plan")
-                    .font(.system(size: 15, weight: .semibold))
-                    .foregroundColor(.textDark)
-                Text(purchaseViewModel.isPremium
-                     ? "You have full access to every Journey"
-                     : "Unlock every Journey with Premium")
-                    .font(.system(size: 12))
-                    .foregroundColor(.textSoft)
-            }
-            Spacer()
-        }
-        .padding(.vertical, 6)
-    }
-
-    @ViewBuilder
     private func settingsCard<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             content()
         }
         .padding(.horizontal, 18)
         .padding(.vertical, 16)
-        .background(Color.white)
-        .cornerRadius(20)
-        .shadow(color: Color(hex: "#f0c8c8").opacity(0.2), radius: 10, x: 0, y: 4)
+        .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.mlPaper))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color(hex: "#EFE4D6")))
     }
 
     @ViewBuilder
@@ -309,11 +248,11 @@ struct SettingsView: View {
         HStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 13, weight: .medium))
-                .foregroundColor(.roseGold)
+                .foregroundColor(.mlClay)
             Text(title.uppercased())
                 .font(.system(size: 10, weight: .semibold))
                 .tracking(2)
-                .foregroundColor(.textSoft)
+                .foregroundColor(.mlInkSoft)
         }
         .padding(.bottom, 14)
     }
@@ -323,14 +262,16 @@ struct SettingsView: View {
         HStack {
             Text(label)
                 .font(.system(size: 14))
-                .foregroundColor(.textSoft)
+                .foregroundColor(.mlInkSoft)
                 .frame(width: 110, alignment: .leading)
             TextField(label, text: text)
                 .font(.system(size: 14))
-                .foregroundColor(.textDark)
+                .foregroundColor(.mlInk)
                 .multilineTextAlignment(.trailing)
                 .onChange(of: text.wrappedValue) { _, newValue in
                     userDefaults.set(newValue, forKey: key)
+                    // Keep her name the same everywhere in the app
+                    if key == nameKey { userDefaults.set(newValue, forKey: OBKey.name) }
                 }
         }
         .padding(.vertical, 10)
@@ -341,18 +282,18 @@ struct SettingsView: View {
         HStack {
             Text(label)
                 .font(.system(size: 14))
-                .foregroundColor(.textSoft)
+                .foregroundColor(.mlInkSoft)
                 .frame(width: 110, alignment: .leading)
             Spacer()
             Picker("", selection: selection) {
                 // Placeholder option — matches the default "" value so no warning
-                Text("Select…").tag("").foregroundStyle(Color.textSoft)
+                Text("Select…").tag("").foregroundStyle(Color.mlInkSoft)
                 ForEach(options, id: \.self) { option in
                     Text(option).tag(option)
                 }
             }
             .pickerStyle(.menu)
-            .tint(.roseGold)
+            .tint(.mlClay)
             .onChange(of: selection.wrappedValue) { _, newValue in
                 userDefaults.set(newValue, forKey: key)
             }
@@ -372,7 +313,7 @@ struct SettingsView: View {
             Spacer()
             Image(systemName: "chevron.right")
                 .font(.system(size: 12))
-                .foregroundColor(.textSoft)
+                .foregroundColor(.mlInkSoft)
         }
         .padding(.vertical, 10)
     }
@@ -383,11 +324,11 @@ struct SettingsView: View {
             HStack {
                 Text(label)
                     .font(.system(size: 15))
-                    .foregroundColor(.textDark)
+                    .foregroundColor(.mlInk)
                 Spacer()
                 Image(systemName: "arrow.up.right")
                     .font(.system(size: 12))
-                    .foregroundColor(.textSoft)
+                    .foregroundColor(.mlInkSoft)
             }
             .padding(.vertical, 10)
         }
@@ -396,7 +337,7 @@ struct SettingsView: View {
     @ViewBuilder
     private func divider() -> some View {
         Rectangle()
-            .fill(Color(hex: "#f0e8e8"))
+            .fill(Color(hex: "#EFE4D6"))
             .frame(height: 1)
     }
 
@@ -417,5 +358,6 @@ struct SettingsView: View {
     NavigationStack {
         SettingsView()
             .environmentObject(AuthenticationState())
+            .environmentObject(PurchaseViewModel())
     }
 }

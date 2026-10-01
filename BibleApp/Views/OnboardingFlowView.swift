@@ -20,7 +20,7 @@ struct OnboardingFlowView: View {
         case welcome, name
         case question(String)
         case grace, streak, bring
-        case firstVerse, reminder, plan, gift, promise, paywall
+        case firstVerse, reminder, plan, path, gift, promise, paywall
     }
 
     private let questions: [String: OBQuestion] = [
@@ -50,7 +50,7 @@ struct OnboardingFlowView: View {
             .question(OBKey.cares), .question(OBKey.faithWalk),
             .bring,
             .question(OBKey.moreOf), .question(OBKey.practice),
-            .firstVerse, .reminder, .plan
+            .firstVerse, .reminder, .plan, .path
         ]
         // Only show the gift + reminder-promise screens if she can actually get a free trial.
         if purchaseViewModel.hasAnyTrial {
@@ -155,6 +155,8 @@ struct OnboardingFlowView: View {
         case .plan:
             PlanReadyView(answers: answers, onContinue: next)
 
+        case .path:
+            OnboardingPathView(answers: answers, onContinue: next)
         case .gift:
             GiftView(trialDays: purchaseViewModel.headlineTrialDays, onContinue: next)
 

@@ -16,6 +16,7 @@ struct TodayView: View {
     @State private var openDay: JourneyDay?
     @State private var showVerse = false
     @State private var showWelcomeBack = false
+    @State private var showRightNow = false
     @State private var shown = false
 
     private let light = DayLight.now
@@ -60,8 +61,12 @@ struct TodayView: View {
                 streakLine
                     .padding(.horizontal, 24)
                     .padding(.top, 16)
-                    .padding(.bottom, 24)
                     .rise(shown, delay: 0.5)
+                rightNowCard
+                    .padding(.horizontal, 20)
+                    .padding(.top, 22)
+                    .padding(.bottom, 24)
+                    .rise(shown, delay: 0.55)
             }
         }
         .background(page.ignoresSafeArea())
@@ -79,6 +84,11 @@ struct TodayView: View {
             WelcomeBackView(name: answers.trimmedName, nextDay: store.nextDay?.dayNumber ?? 1) {
                 showWelcomeBack = false
             }
+        }
+        .sheet(isPresented: $showRightNow) {
+            RightNowView()
+                .presentationDetents([.large])
+                .presentationCornerRadius(34)
         }
         .sheet(isPresented: $showVerse) {
             VerseOfDaySheet { store.markVerseDone() }
@@ -255,6 +265,42 @@ struct TodayView: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.success, trigger: done)
+    }
+
+    // MARK: Right now (for the hard moments)
+
+    private var rightNowCard: some View {
+        Button {
+            Haptics.tap()
+            showRightNow = true
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 18))
+                    .foregroundColor(accent)
+                    .frame(width: 46, height: 46)
+                    .background(Circle().fill(dark ? Color.white.opacity(0.07) : Color.mlClayTint))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Hard moment?")
+                        .font(.mlSerif(19))
+                        .foregroundColor(ink)
+                    Text("Tell God how you feel right now. 2 minutes.")
+                        .font(.system(size: 13.5))
+                        .foregroundColor(soft)
+                }
+                Spacer(minLength: 6)
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .foregroundColor(faint)
+            }
+            .padding(14)
+            .background(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(dark ? Color(hex: "#2B211C") : Color.mlPaper))
+            .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .strokeBorder(dark ? Color.white.opacity(0.08) : Color(hex: "#EFE4D6")))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Hard moment? Tell God how you feel right now")
     }
 
     // MARK: Streak

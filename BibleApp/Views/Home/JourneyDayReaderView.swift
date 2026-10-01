@@ -32,8 +32,13 @@ struct JourneyDayReaderView: View {
     var body: some View {
         ZStack {
             if finished {
-                DayCompleteView(day: day, totalDays: totalDays, journeyTitle: journeyTitle) { dismiss() }
-                    .transition(.opacity)
+                if let milestone = PathMilestone.kind(day: day.dayNumber, total: totalDays) {
+                    MilestoneView(kind: milestone, day: day, total: totalDays, journeyTitle: journeyTitle) { dismiss() }
+                        .transition(.opacity)
+                } else {
+                    DayCompleteView(day: day, totalDays: totalDays, journeyTitle: journeyTitle) { dismiss() }
+                        .transition(.opacity)
+                }
             } else {
                 reader.transition(.opacity)
             }

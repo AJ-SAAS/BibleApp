@@ -219,16 +219,32 @@ struct BibleView: View {
                         .font(.mlSerif(25))
                         .foregroundColor(.mlInk)
                         .fixedSize(horizontal: false, vertical: true)
-                    Text(chapterName(book, chapter))
+                    Text(MomNotes.title(book: book.name, chapter: chapter) == nil ? BookInfo.info(for: book).tagline : chapterName(book, chapter))
                         .font(.system(size: 13.5))
                         .foregroundColor(.mlInkSoft)
-                    Text(isNew ? "Start reading" : "Keep reading")
-                        .font(.system(size: 15, weight: .semibold))
-                        .foregroundColor(.mlPaper)
-                        .padding(.horizontal, 20)
-                        .frame(height: 44)
-                        .background(Capsule().fill(Color.mlClay))
-                        .padding(.top, 8)
+                    if isNew {
+                        Text("Start reading")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.mlPaper)
+                            .padding(.horizontal, 20)
+                            .frame(height: 44)
+                            .background(Capsule().fill(Color.mlClay))
+                            .padding(.top, 8)
+                    } else {
+                        let readCount = ReadingPosition.readChapters(in: book.name).count
+                        GeometryReader { geo in
+                            ZStack(alignment: .leading) {
+                                Capsule().fill(Color.mlTrack)
+                                Capsule().fill(Color.mlClay)
+                                    .frame(width: max(6, geo.size.width * Double(readCount) / Double(book.chapterCount)))
+                            }
+                        }
+                        .frame(height: 5)
+                        .padding(.top, 10)
+                        Text("\(readCount) of \(book.chapterCount) \(book.name == "Psalms" ? "psalms" : "chapters") read")
+                            .font(.system(size: 12))
+                            .foregroundColor(Color(hex: "#8C7B70"))
+                    }
                 }
                 Spacer(minLength: 0)
             }
