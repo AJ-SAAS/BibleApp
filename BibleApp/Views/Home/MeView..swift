@@ -11,6 +11,9 @@ struct MeView: View {
     @Binding var selectedTab: AppTab
     @StateObject private var store = JourneyStore.shared
     @StateObject private var answers = OnboardingAnswers()
+    /// Her name, live: updates the moment she changes it in Me or Settings.
+    @AppStorage(OBKey.name) private var storedName: String = ""
+    private var name: String { storedName.trimmingCharacters(in: .whitespacesAndNewlines) }
 
     @State private var shown = false
     @State private var editingName = false
@@ -68,9 +71,9 @@ struct MeView: View {
                     }
                     .buttonStyle(.plain)
                     divider
-                    Button { editingName = true; nameDraft = answers.firstName } label: {
+                    Button { editingName = true; nameDraft = storedName } label: {
                         row(icon: "person.fill", title: "Your name",
-                            detail: answers.trimmedName.isEmpty ? "Add" : answers.trimmedName)
+                            detail: name.isEmpty ? "Add" : name)
                     }
                     .buttonStyle(.plain)
                 }
@@ -122,8 +125,8 @@ struct MeView: View {
             TextField("First name", text: $nameDraft)
                 .textInputAutocapitalization(.words)
             Button("Save") {
-                answers.firstName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
-                UserDefaults.standard.set(answers.firstName, forKey: "UserName") // keeps Settings in sync
+                storedName = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
+                UserDefaults.standard.set(storedName, forKey: "UserName") // keeps Settings in sync
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -147,7 +150,7 @@ struct MeView: View {
                     .font(.system(size: 12, weight: .bold))
                     .tracking(1.8)
                     .foregroundColor(accent)
-                Text(answers.trimmedName.isEmpty ? "Your quiet place" : answers.trimmedName)
+                Text(name.isEmpty ? "Your quiet place" : name)
                     .font(.mlSerif(36))
                     .foregroundColor(ink)
                 Text(store.totalQuietTimes == 0
@@ -261,7 +264,7 @@ struct MeView: View {
                 UserDefaults.standard.set(m, forKey: Self.reminderMinuteKey)
                 Task {
                     if await Reminders.requestPermission() {
-                        Reminders.scheduleDaily(hour: h, minute: m, name: answers.trimmedName)
+                        Reminders.scheduleDaily(hour: h, minute: m, name: name)
                     }
                 }
                 editingReminder = false

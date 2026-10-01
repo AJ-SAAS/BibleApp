@@ -12,6 +12,9 @@ struct TodayView: View {
     @Binding var selectedTab: AppTab
     @StateObject private var store = JourneyStore.shared
     @StateObject private var answers = OnboardingAnswers()
+    /// Her name, live: updates the moment she changes it in Me or Settings.
+    @AppStorage(OBKey.name) private var storedName: String = ""
+    private var name: String { storedName.trimmingCharacters(in: .whitespacesAndNewlines) }
     @EnvironmentObject private var purchases: PurchaseViewModel
     @State private var showPaywall = false
 
@@ -84,7 +87,7 @@ struct TodayView: View {
             JourneyDayReaderView(day: day, totalDays: store.totalDays, journeyTitle: store.journeyTitle)
         }
         .fullScreenCover(isPresented: $showWelcomeBack) {
-            WelcomeBackView(name: answers.trimmedName, nextDay: store.nextDay?.dayNumber ?? 1) {
+            WelcomeBackView(name: name, nextDay: store.nextDay?.dayNumber ?? 1) {
                 showWelcomeBack = false
             }
         }
@@ -134,8 +137,8 @@ struct TodayView: View {
             .padding(.top, 62)
 
             VStack(alignment: .leading, spacing: 6) {
-                AccentHeading(text: answers.trimmedName.isEmpty ? "\(greeting)." : "\(greeting), ",
-                              accent: answers.trimmedName.isEmpty ? "" : "\(answers.trimmedName).",
+                AccentHeading(text: name.isEmpty ? "\(greeting)." : "\(greeting), ",
+                              accent: name.isEmpty ? "" : "\(name).",
                               size: 38, color: ink, accentColor: accent, alignment: .leading)
                 Text(subline)
                     .font(.system(size: 15.5))
