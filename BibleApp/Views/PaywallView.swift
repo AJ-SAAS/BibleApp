@@ -84,17 +84,38 @@ struct PaywallView: View {
     // MARK: - Body
 
     var body: some View {
-        ZStack {
-            MorningBackground()
+        ZStack(alignment: .top) {
+            Color.mlCream.ignoresSafeArea()
+
+            // A small painted sunrise with the cross behind the top of the page
+            PaintedScene(light: .dawn, showMother: false, showCross: false, hillTop: 0.6, sunY: 0.42,
+                         fadeTo: .mlCream, fadeStart: 0.3)
+                .frame(height: 200)
+                .frame(maxWidth: .infinity)
+                .ignoresSafeArea(edges: .top)
+                .accessibilityHidden(true)
 
             VStack(spacing: 0) {
                 HStack {
-                    GlassCircleButton(systemName: "xmark", label: "Close") { close() }
+                    Button { close() } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundColor(.mlInk)
+                            .frame(width: 44, height: 44)
+                            .bfmGlass(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Close")
                     Spacer()
-                    Button("Restore") { Task { await viewModel.restorePurchases() } }
-                        .font(.system(size: 14))
-                        .foregroundColor(.mlInkSoft)
-                        .frame(height: 44)
+                    Button { Task { await viewModel.restorePurchases() } } label: {
+                        Text("Restore")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundColor(.mlInk)
+                            .padding(.horizontal, 16)
+                            .frame(height: 44)
+                            .bfmGlass(Capsule())
+                    }
+                    .buttonStyle(.plain)
                 }
 
                 // Fits on screen: the top content sits centered in the free space,
@@ -136,9 +157,9 @@ struct PaywallView: View {
                     .padding(.top, 10)
 
                 HStack(spacing: 12) {
-                    Button("Terms") { openURL(URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!) }
+                    Button("Terms") { openURL(URL(string: "https://www.faithformoms.com/r/terms")!) }
                     Text("·")
-                    Button("Privacy") { openURL(URL(string: "https://www.thedailybible.app/r/privacy")!) }
+                    Button("Privacy") { openURL(URL(string: "https://www.faithformoms.com/r/privacy")!) }
                 }
                 .font(.system(size: 12))
                 .foregroundColor(.mlInkSoft)
@@ -167,8 +188,16 @@ struct PaywallView: View {
 
     private var topContent: some View {
         VStack(spacing: 0) {
+            // A small cross sits above the headline, never on top of the words
+            CrossShape()
+                .fill(Color.mlClay)
+                .frame(width: 14, height: 30)
+                .shadow(color: Color(hex: "#FFD9A0").opacity(0.9), radius: 10)
+                .padding(.top, 28)
+                .accessibilityHidden(true)
+
             headline
-                .padding(.top, 10)
+                .padding(.top, 14)
 
             VStack(alignment: .leading, spacing: 14) {
                 ForEach(answers.paywallBenefits, id: \.self) { benefit in

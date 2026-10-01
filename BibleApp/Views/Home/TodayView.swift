@@ -12,6 +12,8 @@ struct TodayView: View {
     @Binding var selectedTab: AppTab
     @StateObject private var store = JourneyStore.shared
     @StateObject private var answers = OnboardingAnswers()
+    @EnvironmentObject private var purchases: PurchaseViewModel
+    @State private var showPaywall = false
 
     @State private var openDay: JourneyDay?
     @State private var showVerse = false
@@ -65,7 +67,7 @@ struct TodayView: View {
                 rightNowCard
                     .padding(.horizontal, 20)
                     .padding(.top, 22)
-                    .padding(.bottom, 24)
+                    .padding(.bottom, 120)   // room to scroll the card clear of the floating menu
                     .rise(shown, delay: 0.55)
             }
         }
@@ -74,6 +76,7 @@ struct TodayView: View {
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
             store.refreshToday()
+            Task { await Reminders.refresh() }
             shown = true
             if store.consumeWelcomeBack() { showWelcomeBack = true }
         }
@@ -84,6 +87,10 @@ struct TodayView: View {
             WelcomeBackView(name: answers.trimmedName, nextDay: store.nextDay?.dayNumber ?? 1) {
                 showWelcomeBack = false
             }
+        }
+        .sheet(isPresented: $showPaywall) {
+            PaywallView(onCompletion: { _ in showPaywall = false }, onClose: { showPaywall = false })
+                .environmentObject(purchases)
         }
         .sheet(isPresented: $showRightNow) {
             RightNowView()
@@ -170,13 +177,15 @@ struct TodayView: View {
                         .foregroundColor(soft)
                         .lineLimit(2)
                     HStack(spacing: 14) {
+                        let locked = !done && !purchases.canOpen(dayNumber: day.dayNumber)
                         Button {
                             Haptics.tap()
-                            openDay = day
+                            if locked { showPaywall = true } else { openDay = day }
                         } label: {
                             HStack(spacing: 6) {
                                 if done { Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)) }
-                                Text(done ? "Read again" : "Begin")
+                                if locked { Image(systemName: "lock.fill").font(.system(size: 12, weight: .bold)) }
+                                Text(done ? "Read again" : (locked ? "Unlock" : "Begin"))
                             }
                             .font(.system(size: 16, weight: .semibold))
                             .foregroundColor(done ? accent : (dark ? Color(hex: "#1F1815") : .mlPaper))

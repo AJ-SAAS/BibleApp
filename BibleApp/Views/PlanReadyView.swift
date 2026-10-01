@@ -2,10 +2,8 @@
 //  PlanReadyView.swift
 //  Bible for Moms
 //
-//  "Your plan is ready, Sarah." Her journey, first days, and what's included.
-//
-//  TODO: when you're ready, swap the three sample day titles below for the
-//  real days from JourneyService for the journey that matches focusWord.
+//  "Your plan is ready, Sarah." Her real journey on a painted card,
+//  then what she gets. (The next screen shows her path, day by day.)
 //
 
 import SwiftUI
@@ -15,134 +13,102 @@ struct PlanReadyView: View {
     let onContinue: () -> Void
 
     @State private var shown = false
-    @State private var glow = false
+    @State private var title = ""
+    @State private var totalDays = 30
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("MADE FOR YOU")
-                .font(.system(size: 12, weight: .semibold))
-                .tracking(1.6)
+                .font(.system(size: 12, weight: .bold))
+                .tracking(2)
                 .foregroundColor(.mlClay)
-                .padding(.top, 40)
+                .padding(.top, 30)
+                .rise(shown)
 
-            AccentHeading(text: "Your plan is ready\(answers.trimmedName.isEmpty ? "." : ",\n")",
-                          accent: answers.trimmedName.isEmpty ? "" : "\(answers.trimmedName).",
-                          size: 34, alignment: .leading)
+            (Text(answers.trimmedName.isEmpty ? "Your plan is ready." : "Your plan is ready, ")
+                .foregroundColor(.mlInk)
+             + Text(answers.trimmedName.isEmpty ? "" : "\(answers.trimmedName).")
+                .italic()
+                .foregroundColor(.mlClay))
+                .font(.mlSerif(36))
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 8)
-                .rise(shown, delay: 0.2)
+                .rise(shown, delay: 0.15)
 
             journeyCard
-                .padding(.top, 24)
-                .rise(shown, delay: 0.6)
+                .padding(.top, 22)
+                .scaleEffect(shown ? 1 : 0.96)
+                .opacity(shown ? 1 : 0)
+                .animation(.spring(response: 0.7, dampingFraction: 0.8).delay(0.35), value: shown)
 
-            FlowLayout(spacing: 8) {
-                chip("text.bubble", "Guided prayers")
-                chip("book.closed", "Full KJV Bible")
-                chip("heart", "Save the verses you love")
+            VStack(alignment: .leading, spacing: 14) {
+                include("leaf.fill", "A \(totalDays)-day path, one small step a day", .mlSageDeep, .mlSageTint)
+                include("hands.sparkles.fill", "Guided prayers and the full KJV Bible", .mlClay, .mlClayTint)
+                include("bell.fill", "A gentle reminder at \(answers.reminderTimeLabel)", Color(hex: "#8C6A2E"), .mlGoldTint)
             }
-            .frame(maxWidth: .infinity, alignment: .center)
-            .padding(.top, 18)
-            .rise(shown, delay: 1.1)
+            .padding(.top, 24)
+            .rise(shown, delay: 0.8)
 
-            Spacer()
+            Spacer(minLength: 12)
+
             PrimaryButton("Start my journey", action: onContinue)
                 .padding(.bottom, 12)
+                .rise(shown, delay: 1.0)
         }
         .padding(.horizontal, 24)
-        .onAppear { shown = true; glow = true }
+        .onAppear {
+            load()
+            shown = true
+        }
     }
 
     private var journeyCard: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ZStack(alignment: .topLeading) {
-                ZStack(alignment: .bottom) {
-                    LinearGradient(colors: [Color(hex: "#DCE4D4"), Color(hex: "#F2E3CF"), Color(hex: "#F7E6D2")],
-                                   startPoint: .top, endPoint: .bottom)
-                    RaysLayer(size: 300, centerFromBottom: 64, strength: 0.3)
-                    Circle()
-                        .fill(RadialGradient(colors: [Color(hex: "#FFECC8"), Color(hex: "#FFE2B4").opacity(0.6), Color(hex: "#FFE2B4").opacity(0)],
-                                             center: .center, startRadius: 0, endRadius: 60))
-                        .frame(width: 120, height: 120)
-                        .breathing(glow)
-                        .offset(y: -4)
-                    Circle()
-                        .fill(Color(hex: "#FFE3AE"))
-                        .frame(width: 52, height: 52)
-                        .shadow(color: Color(hex: "#FFDCA0").opacity(0.7), radius: 16)
-                        .offset(y: -38)
-                    Hills(colors: [Color(hex: "#C8D2BC"), Color(hex: "#B7C4AC"), Color(hex: "#8FA38A")], height: 80)
-                    CrossShape()
-                        .fill(Color(hex: "#6F5A4E"))
-                        .frame(width: 22, height: 48)
-                        .offset(y: -40)
-                        .opacity(shown ? 1 : 0)
-                        .animation(.easeOut(duration: 1).delay(0.8), value: shown)
-                }
-                .frame(maxWidth: .infinity)
-                .frame(height: 150)
-                .clipped()
+        ZStack(alignment: .bottomLeading) {
+            PaintedScene(light: .dawn, motherX: 0.3, crossX: 0.64, hillTop: 0.7, sunY: 0.48)
+            LinearGradient(colors: [Color(hex: "#3C4230").opacity(0), Color(hex: "#3A4230").opacity(0.55)],
+                           startPoint: .center, endPoint: .bottom)
 
-                Text("30-day journey")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(Color(hex: "#3E4A3B"))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 6)
-                    .background(.ultraThinMaterial, in: Capsule())
-                    .padding(16)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
-                Text(answers.journeyTitle)
-                    .font(.mlSerif(24))
-                    .foregroundColor(.mlInk)
-                Text(answers.seasonPhrase)
-                    .font(.system(size: 14))
-                    .foregroundColor(.mlInkSoft)
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-
-            VStack(spacing: 0) {
-                dayRow(1, "A quiet place to begin", "\(answers.minutesLabel) · \(answers.reminderIsEvening ? "Tonight" : "Today"), \(answers.reminderTimeLabel)", highlighted: true)
-                dayRow(2, "Rest is not a reward", answers.minutesLabel)
-                dayRow(3, "You were never meant to do this alone", answers.minutesLabel)
-            }
-            .padding(12)
+            Text(title.isEmpty ? answers.journeyTitle : title)
+                .font(.mlSerif(30))
+                .foregroundColor(.mlPaper)
+                .shadow(color: Color.black.opacity(0.25), radius: 10, y: 2)
+                .padding(20)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .background(RoundedRectangle(cornerRadius: 28).fill(Color.mlPaper))
-        .clipShape(RoundedRectangle(cornerRadius: 28))
-        .shadow(color: Color.mlClay.opacity(0.14), radius: 20, y: 16)
+        .frame(height: 250)
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .topLeading) {
+            Text("\(totalDays) days · \(answers.minutesLabel) a day")
+                .font(.system(size: 12, weight: .bold))
+                .foregroundColor(.mlInk)
+                .padding(.horizontal, 12)
+                .frame(height: 30)
+                .bfmGlass(Capsule())
+                .padding(16)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+        .shadow(color: Color(hex: "#6B3C28").opacity(0.22), radius: 24, y: 18)
     }
 
-    private func dayRow(_ n: Int, _ title: String, _ detail: String, highlighted: Bool = false) -> some View {
-        HStack(spacing: 12) {
-            Text("\(n)")
-                .font(.system(size: 14, weight: .bold))
-                .foregroundColor(highlighted ? .mlPaper : .mlInkSoft)
-                .frame(width: 36, height: 36)
-                .background(Circle().fill(highlighted ? Color.mlClay : Color.clear))
-                .overlay(Circle().stroke(highlighted ? Color.clear : Color(hex: "#E0D2C3"), lineWidth: 1.5))
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.system(size: 15, weight: highlighted ? .semibold : .regular))
-                    .foregroundColor(.mlInk)
-                Text(detail)
-                    .font(.system(size: 12.5))
-                    .foregroundColor(highlighted ? Color(hex: "#5C3A2E") : .mlInkSoft)
-            }
-            Spacer()
+    private func include(_ icon: String, _ text: String, _ tint: Color, _ fill: Color) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 15))
+                .foregroundColor(tint)
+                .frame(width: 38, height: 38)
+                .background(Circle().fill(fill))
+            Text(text)
+                .font(.system(size: 16))
+                .foregroundColor(.mlInk)
+                .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(12)
-        .background(RoundedRectangle(cornerRadius: 18).fill(highlighted ? Color.mlClayTint : Color.clear))
     }
 
-    private func chip(_ icon: String, _ text: String) -> some View {
-        HStack(spacing: 6) {
-            Image(systemName: icon).font(.system(size: 12)).foregroundColor(.mlClay)
-            Text(text).font(.system(size: 13)).foregroundColor(.mlInk)
+    private func load() {
+        let id = JourneyStore.journeyID(for: answers.values(OBKey.moreOf))
+        if let j = JourneyService.shared.loadJourneys().first(where: { $0.id == id }) {
+            title = j.title
+            totalDays = j.durationDays
         }
-        .padding(.horizontal, 12)
-        .frame(height: 34)
-        .background(Capsule().fill(Color.mlPaper.opacity(0.8)))
     }
 }

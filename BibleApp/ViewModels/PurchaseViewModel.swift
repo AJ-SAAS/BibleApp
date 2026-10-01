@@ -73,6 +73,16 @@ final class PurchaseViewModel: ObservableObject {
         return days == 1 ? "1 day" : "\(days) days"
     }
 
+    // MARK: - What's free
+
+    /// Free: the whole Bible, Right Now, today's verse, and Day 1 of any journey.
+    /// Premium: every journey day after that.
+    static let freeJourneyDays = 1
+
+    func canOpen(dayNumber: Int) -> Bool {
+        isPremium || dayNumber <= Self.freeJourneyDays
+    }
+
     var hasAnyTrial: Bool {
         trialDays(for: annualPackage) != nil || trialDays(for: weeklyPackage) != nil
     }

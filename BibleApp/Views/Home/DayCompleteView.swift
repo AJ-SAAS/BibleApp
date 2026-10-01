@@ -8,6 +8,7 @@
 //
 
 import SwiftUI
+import StoreKit
 
 // MARK: - Day complete
 
@@ -20,6 +21,7 @@ struct DayCompleteView: View {
     @StateObject private var store = JourneyStore.shared
     @State private var shown = false
     @State private var glow = false
+    @Environment(\.requestReview) private var requestReview
 
     private var next: JourneyDay? {
         store.days.first { $0.dayNumber == day.dayNumber + 1 }
@@ -157,6 +159,7 @@ struct DayCompleteView: View {
         .onAppear {
             shown = true
             withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) { glow = true }
+            ReviewAsk.afterFirstWin { requestReview() }
         }
     }
 }
@@ -296,5 +299,21 @@ struct WelcomeBackView: View {
             }
         }
         .onAppear { shown = true }
+    }
+}
+
+// MARK: - Ask for a rating after her first win
+
+/// Asks Apple to show the "Enjoying Bible for Moms?" rating pop-up once,
+/// a moment after she finishes her very first day. Apple decides when it
+/// actually appears (at most 3 times a year), and it never shows in TestFlight.
+enum ReviewAsk {
+    private static let key = "askedForReviewAfterFirstWin"
+
+    static func afterFirstWin(_ ask: @escaping () -> Void) {
+        guard !UserDefaults.standard.bool(forKey: key) else { return }
+        UserDefaults.standard.set(true, forKey: key)
+        // Let the celebration land first
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { ask() }
     }
 }

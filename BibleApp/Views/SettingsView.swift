@@ -30,7 +30,7 @@ struct SettingsView: View {
 
     private let privacyPolicyURL = URL(string: "https://www.faithformoms.com/r/privacy")!
     private let websiteURL = URL(string: "https://www.faithformoms.com/")!
-    private let termsOfUseURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    private let termsOfUseURL = URL(string: "https://www.faithformoms.com/r/terms")!
     private let supportEmailURL = URL(string: "mailto:ajay@ajaysharma.co?subject=Daily%20Bible%20App%20Support")!
 
     private let userDefaults = UserDefaults.standard

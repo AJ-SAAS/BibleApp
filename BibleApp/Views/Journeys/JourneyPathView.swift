@@ -9,6 +9,7 @@
 //
 
 import SwiftUI
+import StoreKit
 
 // MARK: - Milestones
 
@@ -613,6 +614,7 @@ struct MilestoneView: View {
     @StateObject private var saved = SavedPromisesStore.shared
     @State private var shown = false
     private let name = OnboardingAnswers().trimmedName
+    @Environment(\.requestReview) private var requestReview
 
     private var content: (label: String, title: String, accent: String, sub: String, letter: String, verse: String, ref: String) {
         let dear = name.isEmpty ? "Dear friend," : "Dear \(name),"
@@ -761,6 +763,7 @@ struct MilestoneView: View {
         .onAppear {
             Haptics.success()
             shown = true
+            ReviewAsk.afterFirstWin { requestReview() }
         }
     }
 }

@@ -109,6 +109,8 @@ final class JourneyStore: ObservableObject {
         activity.insert(Self.key(Date()))
         defaults.set(Array(activity), forKey: Key.activity)
         objectWillChange.send()
+        // She's done for today: skip tonight's reminder and move the next ones along
+        Task { await Reminders.refresh() }
     }
 
     func refreshToday() {

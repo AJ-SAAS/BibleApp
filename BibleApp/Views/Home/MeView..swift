@@ -61,6 +61,8 @@ struct MeView: View {
                 VStack(spacing: 0) {
                     NavigationLink {
                         SavedView()
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                            .background(Color(hex: "#FAF6F0").ignoresSafeArea())
                     } label: {
                         row(icon: "heart.fill", title: "Saved verses", detail: nil)
                     }
