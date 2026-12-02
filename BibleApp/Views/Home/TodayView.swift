@@ -111,7 +111,7 @@ struct TodayView: View {
 
     private var header: some View {
         ZStack(alignment: .topLeading) {
-            PaintedScene(light: light, motherX: 0.84, crossX: 0.72, hillTop: 0.72, sunY: 0.46, fadeTo: page, fadeStart: 0.55)
+            PaintedScene(light: light, showMother: false, showCross: false, motherX: 0.84, crossX: 0.72, hillTop: 0.72, sunY: 0.46, fadeTo: page, fadeStart: 0.55)
                 .frame(height: 300)
 
             HStack(alignment: .top) {
@@ -136,19 +136,11 @@ struct TodayView: View {
             .padding(.horizontal, 24)
             .padding(.top, 62)
 
-            VStack(alignment: .leading, spacing: 6) {
-                AccentHeading(text: name.isEmpty ? "\(greeting)." : "\(greeting), ",
-                              accent: name.isEmpty ? "" : "\(name).",
-                              size: 38, color: ink, accentColor: accent, alignment: .leading)
-                Text(subline)
-                    .font(.system(size: 15.5))
-                    .foregroundColor(soft)
-            }
-            .padding(.horizontal, 24)
-            .padding(.top, 206)
-            .rise(shown, delay: 0.1)
+            TodaySearchHero(name: name, dark: dark)
+                .padding(.top, 118)
+                .rise(shown, delay: 0.1)
         }
-        .frame(height: 300, alignment: .top)
+        .frame(height: 376, alignment: .top)
         .padding(.bottom, 20)
     }
 

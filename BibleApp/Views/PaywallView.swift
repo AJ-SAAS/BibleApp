@@ -170,6 +170,7 @@ struct PaywallView: View {
         }
         .onAppear {
             if viewModel.isPremium { close() }
+            MetaTracking.paywallShown(from: onClose != nil ? "onboarding" : "in_app")
         }
         .onChange(of: viewModel.isPremium) { _, premium in
             if premium {
@@ -298,14 +299,18 @@ struct PaywallView: View {
                     }
                     Text(annual ? (package.storeProduct.localizedPricePerWeek.map { "Just \($0) a week" } ?? "Best value")
                                 : "Flexible, week to week")
-                        .font(.system(size: 12.5))
-                        .foregroundColor(.mlInkSoft)
+                        .font(.system(size: 13, weight: annual ? .semibold : .regular))
+                        .foregroundColor(annual ? .mlClay : .mlInkSoft)   // per-week
                 }
 
                 Spacer(minLength: 8)
 
-                (Text(package.storeProduct.localizedPriceString).font(.mlSerif(20))
-                 + Text(annual ? "/yr" : "/wk").font(.system(size: 12)).foregroundColor(.mlInkSoft))
+                (Text(package.storeProduct.localizedPriceString)
+                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .monospacedDigit()
+                 + Text(annual ? " /year" : " /week")
+                    .font(.system(size: 13, weight: .medium))
+                    .foregroundColor(.mlInkSoft))
                     .foregroundColor(.mlInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

@@ -17,6 +17,7 @@ struct BibleAppApp: App {
         Purchases.configure(
             withAPIKey: Constants.revenueCatAPIKey
         )
+        MetaTracking.start()
     }
 
     var body: some Scene {
