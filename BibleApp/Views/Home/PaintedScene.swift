@@ -77,7 +77,7 @@ struct PaintedScene: View {
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
-            let sunPoint = CGPoint(x: light.isNight ? w * 0.74 : w * 0.5, y: h * sunY)
+            let sunPoint = light.isNight ? CGPoint(x: w * 0.7, y: max(h * 0.12, 54)) : CGPoint(x: w * 0.5, y: h * sunY)
             ZStack(alignment: .topLeading) {
                 LinearGradient(colors: light.sky, startPoint: .top, endPoint: .bottom)
 
@@ -109,13 +109,13 @@ struct PaintedScene: View {
 
                 // Sun bloom + sun (or moon)
                 Circle().fill(light.sun)
-                    .frame(width: w * 0.72, height: w * 0.72)
+                    .frame(width: w * (light.isNight ? 0.4 : 0.72), height: w * (light.isNight ? 0.4 : 0.72))
                     .blur(radius: 30)
-                    .opacity(glowing ? 0.75 : 0.55)
+                    .opacity(light.isNight ? (glowing ? 0.22 : 0.14) : (glowing ? 0.75 : 0.55))
                     .position(sunPoint)
                 if light.isNight {
                     CrescentMoon().fill(light.sun)
-                        .frame(width: h * 0.13, height: h * 0.13)
+                        .frame(width: min(h * 0.13, 40), height: min(h * 0.13, 40))
                         .position(sunPoint)
                 } else {
                     Circle().fill(light.sun)
@@ -139,7 +139,7 @@ struct PaintedScene: View {
                 PaintedHill(crest: min(hillTop + 0.13, 0.96), seed: 2).fill(light.hills[1])
                 PaintedHill(crest: min(hillTop + 0.25, 0.99), seed: 3).fill(light.hills[2])
 
-                if light.isNight {
+                if light.isNight && fadeTo == nil {
                     // A lit window in the valley
                     RoundedRectangle(cornerRadius: 2).fill(Color(hex: "#FFD9A0"))
                         .frame(width: 16, height: 12)

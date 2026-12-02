@@ -60,7 +60,7 @@ struct BibleBookView: View {
                                        .init(color: Color.mlCream, location: 1)],
                                startPoint: .top, endPoint: .bottom)
                     .frame(height: 560)
-                    .overlay(PaperGrain().opacity(0.6))
+                    .overlay(PaperGrain().opacity(DayLight.now.isNight ? 0.12 : 0.6))
             }
             .ignoresSafeArea()
         )
@@ -71,7 +71,7 @@ struct BibleBookView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.mlInk)
                     .frame(width: 46, height: 46)
-                    .bfmGlass(Circle())
+                    .autoGlass(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
@@ -92,6 +92,7 @@ struct BibleBookView: View {
                 }
             }
         }
+        .nightReading()
     }
 
     // MARK: Header
@@ -141,7 +142,7 @@ struct BibleBookView: View {
             .foregroundColor(.mlInkSoft)
             .padding(.horizontal, 12)
             .frame(height: 32)
-            .bfmGlass(Capsule())
+            .autoGlass(Capsule())
     }
 
     // MARK: Continue + progress
@@ -162,7 +163,7 @@ struct BibleBookView: View {
                     .frame(height: 5)
                     Text("\(Int((progress * 100).rounded()))%")
                         .font(.system(size: 12.5))
-                        .foregroundColor(Color(hex: "#8C7B70"))
+                        .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                 }
             }
         }
@@ -179,7 +180,7 @@ struct BibleBookView: View {
                 Spacer()
                 Text("First line of each")
                     .font(.system(size: 13))
-                    .foregroundColor(Color(hex: "#8C7B70"))
+                    .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
             }
             .padding(.horizontal, 24)
 
@@ -197,7 +198,7 @@ struct BibleBookView: View {
                                     .padding(.horizontal, 14)
                                     .frame(height: 36)
                                     .background(Capsule().fill(r.contains(nextChapter) ? Color.mlInk : Color.mlPaper.opacity(0.8)))
-                                    .overlay(Capsule().strokeBorder(r.contains(nextChapter) ? Color.clear : Color(hex: "#E8DCCD")))
+                                    .overlay(Capsule().strokeBorder(r.contains(nextChapter) ? Color.clear : Color.dn("#E8DCCD", "#4A3C34")))
                             }
                             .buttonStyle(.plain)
                         }
@@ -273,7 +274,7 @@ struct BibleBookView: View {
                 } else {
                     Image(systemName: "chevron.right")
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundColor(Color(hex: "#C9B3A3"))
+                        .foregroundColor(Color.dn("#C9B3A3", "#6E5D53"))
                         .frame(width: 26)
                 }
             }

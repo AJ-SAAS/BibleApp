@@ -12,5 +12,7 @@
 	<string>9d8eddf8d915670bcf795bda70cd6041</string>
 	<key>FacebookDisplayName</key>
 	<string>Bible for Moms</string>
+	<key>UIUserInterfaceStyle</key>
+	<string>Light</string>
 </dict>
 </plist>

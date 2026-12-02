@@ -44,6 +44,7 @@ struct JourneyDayReaderView: View {
             }
         }
         .animation(.easeInOut(duration: 0.5), value: finished)
+        .nightReading()
         .onAppear {
             journal = UserDefaults.standard.string(forKey: journalKey) ?? ""
             actionTicked = store.actionDoneToday
@@ -88,7 +89,7 @@ struct JourneyDayReaderView: View {
                         sectionLabel("REFLECT", color: .mlClay)
                         Text(day.reflection)
                             .font(.system(size: 17.5))
-                            .foregroundColor(Color(hex: "#3A302B"))
+                            .foregroundColor(Color.dn("#3A302B", "#EADCCD"))
                             .lineSpacing(7)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -172,12 +173,12 @@ struct JourneyDayReaderView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 Image(systemName: "hands.sparkles").font(.system(size: 14))
-                sectionLabel("PRAY", color: Color(hex: "#8A4430"))
+                sectionLabel("PRAY", color: Color.dn("#8A4430", "#E9A184"))
             }
-            .foregroundColor(Color(hex: "#8A4430"))
+            .foregroundColor(Color.dn("#8A4430", "#E9A184"))
             Text(day.prayer)
                 .font(.mlSerif(19).italic())
-                .foregroundColor(Color(hex: "#3A2A24"))
+                .foregroundColor(Color.dn("#3A2A24", "#F2DCCF"))
                 .lineSpacing(5)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -203,10 +204,10 @@ struct JourneyDayReaderView: View {
                 }
                 .frame(width: 28, height: 28)
                 VStack(alignment: .leading, spacing: 6) {
-                    sectionLabel("ONE SMALL THING", color: Color(hex: "#4B5E47"))
+                    sectionLabel("ONE SMALL THING", color: Color.dn("#4B5E47", "#A7BE9F"))
                     Text(day.action)
                         .font(.system(size: 16))
-                        .foregroundColor(Color(hex: "#2F3A2D"))
+                        .foregroundColor(Color.dn("#2F3A2D", "#D5E0CF"))
                         .lineSpacing(3)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -215,7 +216,7 @@ struct JourneyDayReaderView: View {
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color(hex: "#E7EDE0")))
+            .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.dn("#E7EDE0", "#263024")))
         }
         .buttonStyle(.plain)
     }
@@ -229,7 +230,7 @@ struct JourneyDayReaderView: View {
             .foregroundColor(.mlInkSoft)
             Text(day.journalPrompt)
                 .font(.system(size: 15.5))
-                .foregroundColor(Color(hex: "#3A302B"))
+                .foregroundColor(Color.dn("#3A302B", "#EADCCD"))
                 .lineSpacing(3)
                 .fixedSize(horizontal: false, vertical: true)
             TextField("Write a line, just for you…", text: $journal, axis: .vertical)
@@ -238,7 +239,7 @@ struct JourneyDayReaderView: View {
                 .focused($writing)
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 14).fill(Color.mlPaper))
-                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color(hex: "#E8DCCD")))
+                .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Color.dn("#E8DCCD", "#4A3C34")))
                 .onChange(of: journal) { _, newValue in
                     UserDefaults.standard.set(newValue, forKey: journalKey)
                 }
@@ -246,7 +247,7 @@ struct JourneyDayReaderView: View {
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: 24, style: .continuous).fill(Color.mlPaper.opacity(0.6)))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color(hex: "#EFE4D6")))
+        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.dn("#EFE4D6", "#3E312A")))
     }
 
     private func sectionLabel(_ t: String, color: Color) -> some View {
@@ -259,7 +260,7 @@ struct JourneyDayReaderView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundColor(icon.hasPrefix("heart") ? .mlClay : .mlInk)
                 .frame(width: 46, height: 46)
-                .bfmGlass(Circle())
+                .autoGlass(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)

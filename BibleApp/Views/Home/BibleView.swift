@@ -150,7 +150,7 @@ struct BibleView: View {
                             .font(.system(size: 17, weight: .semibold))
                             .foregroundColor(.mlInk)
                             .frame(width: 48, height: 48)
-                            .bfmGlass(Circle())
+                            .autoGlass(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(searching ? "Close search" : "Search")
@@ -171,6 +171,7 @@ struct BibleView: View {
         .background(Color.mlCream.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear { shown = true }
+        .nightReading()
     }
 
     // MARK: Shelves
@@ -192,7 +193,7 @@ struct BibleView: View {
 
             Text("King James Version")
                 .font(.mlSerif(14).italic())
-                .foregroundColor(Color(hex: "#8C7B70"))
+                .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                 .frame(maxWidth: .infinity)
                 .padding(.top, 20)
         }
@@ -243,7 +244,7 @@ struct BibleView: View {
                         .padding(.top, 10)
                         Text("\(readCount) of \(book.chapterCount) \(book.name == "Psalms" ? "psalms" : "chapters") read")
                             .font(.system(size: 12))
-                            .foregroundColor(Color(hex: "#8C7B70"))
+                            .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                     }
                 }
                 Spacer(minLength: 0)
@@ -261,7 +262,7 @@ struct BibleView: View {
                 Spacer()
                 Text(sub)
                     .font(.system(size: 13))
-                    .foregroundColor(Color(hex: "#8C7B70"))
+                    .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
             }
             .padding(.horizontal, 24)
 
@@ -301,7 +302,7 @@ struct BibleView: View {
             }
             .padding(.horizontal, 18)
             .frame(height: 52)
-            .bfmGlass(Capsule())
+            .autoGlass(Capsule())
             .padding(.horizontal, 24)
             .padding(.top, 18)
 
@@ -351,11 +352,11 @@ struct BibleView: View {
                             Spacer()
                             Image(systemName: "chevron.right")
                                 .font(.system(size: 13, weight: .semibold))
-                                .foregroundColor(Color(hex: "#8C7B70"))
+                                .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                         }
                         .padding(12)
                         .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(Color.mlPaper))
-                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color(hex: "#EFE4D6")))
+                        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.dn("#EFE4D6", "#3E312A")))
                     }
                     .buttonStyle(.plain)
                 }

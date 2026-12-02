@@ -4,6 +4,7 @@
 //
 //  Colors, type, backgrounds, shapes and small shared pieces
 //  for the new onboarding + paywall ("Morning Light").
+//  Each color has a day and a night version (see NightReading.swift).
 //
 
 import SwiftUI
@@ -12,21 +13,21 @@ import UIKit
 // MARK: - Colors
 
 extension Color {
-    static let mlCream     = Color(hex: "#F7F1E8")
-    static let mlPaper     = Color(hex: "#FFFBF5")
-    static let mlInk       = Color(hex: "#2B2320")
-    static let mlInkSoft   = Color(hex: "#6B5B53")
-    static let mlClay      = Color(hex: "#A5543B")
-    static let mlClayDeep  = Color(hex: "#7E3F2B")
-    static let mlClayTint  = Color(hex: "#F6E1D6")
-    static let mlSage      = Color(hex: "#8FA38A")
-    static let mlSageDeep  = Color(hex: "#5E7359")
-    static let mlSageTint  = Color(hex: "#E3EAD9")
-    static let mlGold      = Color(hex: "#E0A64E")
-    static let mlGoldTint  = Color(hex: "#F2E3C8")
-    static let mlTrack     = Color(hex: "#E6DACB")
-    static let mlLine      = Color(hex: "#CDBDAE")
-    static let mlMoon      = Color(hex: "#FFF1D6")
+    static let mlCream = Color.dn("#F7F1E8", "#1F1815")
+    static let mlPaper = Color.dn("#FFFBF5", "#2B211C")
+    static let mlInk = Color.dn("#2B2320", "#F1E4D6")
+    static let mlInkSoft = Color.dn("#6B5B53", "#BFA898")
+    static let mlClay = Color.dn("#A5543B", "#E8966F")
+    static let mlClayDeep = Color.dn("#7E3F2B", "#F0B395")
+    static let mlClayTint = Color.dn("#F6E1D6", "#3B2720")
+    static let mlSage = Color.dn("#8FA38A", "#7F937A")
+    static let mlSageDeep = Color.dn("#5E7359", "#A7BE9F")
+    static let mlSageTint = Color.dn("#E3EAD9", "#29322A")
+    static let mlGold = Color.dn("#E0A64E", "#E0A64E")
+    static let mlGoldTint = Color.dn("#F2E3C8", "#3A2F1F")
+    static let mlTrack = Color.dn("#E6DACB", "#3A2E28")
+    static let mlLine = Color.dn("#CDBDAE", "#574840")
+    static let mlMoon = Color.dn("#FFF1D6", "#FFF1D6")
 
     // Kept from the old paywall so any other screen that used them still builds.
     static let bfmCream     = Color(red: 1.00, green: 0.973, blue: 0.941)
@@ -65,8 +66,8 @@ struct MorningBackground: View {
 
 struct DuskBackground: View {
     var body: some View {
-        LinearGradient(colors: [Color(hex: "#2E2638"), Color(hex: "#4F4160"),
-                                Color(hex: "#8E6A7C"), Color(hex: "#D69A84")],
+        LinearGradient(colors: [Color(hex: "#1F1815"), Color(hex: "#3A2A24"),
+                                Color(hex: "#7A5444"), Color(hex: "#C98A6E")],
                        startPoint: .top, endPoint: .bottom)
             .ignoresSafeArea()
     }
@@ -117,7 +118,7 @@ struct PrimaryButton: View {
                 .foregroundColor(light ? .mlInk : .mlPaper)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(enabled ? (light ? Color(hex: "#FFF6EC") : .mlClay) : .mlLine))
+                .background(Capsule().fill(enabled ? (light ? Color.dn("#FFF6EC", "#3A2C26") : .mlClay) : .mlLine))
                 .shadow(color: (light ? Color.black : Color.mlClay).opacity(enabled ? 0.25 : 0), radius: 12, y: 8)
         }
         .buttonStyle(.plain)

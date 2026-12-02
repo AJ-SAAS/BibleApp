@@ -49,11 +49,11 @@ struct JourneyBrowseView: View {
                     Text("Journeys")
                         .font(.custom("Georgia", size: 34))
                         .italic()
-                        .foregroundColor(.textDark)
+                        .foregroundColor(.mlInk)
 
                     Text("Find encouragement for where you are today.")
                         .font(.system(size: 16))
-                        .foregroundColor(.textSoft)
+                        .foregroundColor(.mlInkSoft)
                 }
                 .padding(.horizontal)
 
@@ -70,11 +70,11 @@ struct JourneyBrowseView: View {
                                     .padding(.vertical, 10)
                                     .background(
                                         selectedCategory == category
-                                        ? Color.roseGold
-                                        : Color.blushLight
+                                        ? Color.mlClay
+                                        : Color.mlPaper
                                     )
                                     .foregroundColor(
-                                        selectedCategory == category ? .white : .textDark
+                                        selectedCategory == category ? .mlPaper : .mlInkSoft
                                     )
                                     .cornerRadius(20)
                             }
@@ -103,7 +103,7 @@ struct JourneyBrowseView: View {
             }
             .padding(.top)
         }
-        .background(Color.blushWhite)
+        .background(Color.mlCream.ignoresSafeArea())
         .navigationBarHidden(true)
         // Push to the detail screen only once we know the user can access it.
         .navigationDestination(item: $selectedJourney) { journey in
@@ -117,10 +117,12 @@ struct JourneyBrowseView: View {
                     selectedJourney = journey
                 }
             }
+            .dayOnly()
         }
         .task {
             await purchaseViewModel.refreshPremiumStatus()
         }
+        .nightReading()
     }
 
     private var lockBadge: some View {

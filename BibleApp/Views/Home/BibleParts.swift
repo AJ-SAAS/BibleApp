@@ -124,8 +124,8 @@ struct BookInfo {
         let c = deep ? p.deep : p.light
         return BookInfo(meta: meta,
                         top: Color(hex: c.0), bottom: Color(hex: c.1), glyph: Color(hex: c.2),
-                        title: deep ? Color(hex: "#FBF6EF") : .mlInk,
-                        small: deep ? Color(hex: "#FBF6EF").opacity(0.7) : Color.mlInk.opacity(0.55),
+                        title: deep ? Color(hex: "#FBF6EF") : Color(hex: "#2B2320"),
+                        small: deep ? Color(hex: "#FBF6EF").opacity(0.7) : Color(hex: "#2B2320").opacity(0.55),
                         isDeep: deep)
     }
 
@@ -133,9 +133,9 @@ struct BookInfo {
     var accent: Color {
         switch meta.genre {
         case "History": return .mlSageDeep
-        case "Poetry": return Color(hex: "#B07A2A")
-        case "Letters": return Color(hex: "#7A6A2E")
-        case "Prophets": return Color(hex: "#8A4430")
+        case "Poetry": return Color.dn("#B07A2A", "#E0B067")
+        case "Letters": return Color.dn("#7A6A2E", "#D6C27E")
+        case "Prophets": return Color.dn("#8A4430", "#E9A184")
         default: return .mlClay
         }
     }
@@ -143,7 +143,7 @@ struct BookInfo {
     /// Soft wash used behind the top of the book page.
     var wash: Color {
         let p = BookInfo.palettes[meta.genre] ?? BookInfo.palettes["History"]!
-        return meta.genre == "Prophecy" ? Color(hex: "#EAD9C9") : Color(hex: p.light.0)
+        return Color.dn(meta.genre == "Prophecy" ? "#EAD9C9" : p.light.0, "#33251F")
     }
 }
 
@@ -156,6 +156,7 @@ struct BookCover: View {
     var subtitle: String? = nil
     var big: Bool = false
     var showsTitle: Bool = true
+    @Environment(\.colorScheme) private var scheme
 
     var body: some View {
         let info = BookInfo.info(for: book)
@@ -211,6 +212,7 @@ struct BookCover: View {
             }
         }
         .frame(width: width, height: height)
+        .overlay(Color.black.opacity(scheme == .dark ? 0.18 : 0))   // a little dimmer at night
         .clipShape(shape)
         .shadow(color: Color(hex: "#6B3C28").opacity(0.22), radius: 14, y: 12)
         .accessibilityElement(children: .ignore)

@@ -37,11 +37,11 @@ struct DayCompleteView: View {
             Color.mlCream.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                PaintedScene(light: .dawn, motherX: 0.5, crossX: 0.7, hillTop: 0.68, sunY: 0.44, fadeTo: .mlCream, fadeStart: 0.5)
+                PaintedScene(light: .reading, motherX: 0.5, crossX: 0.7, hillTop: 0.68, sunY: 0.44, fadeTo: .mlCream, fadeStart: 0.5)
                     .frame(height: 300)
                     .overlay(alignment: .center) {
                         Circle()
-                            .fill(RadialGradient(colors: [Color(hex: "#FFE9C2").opacity(0.9), .clear], center: .center, startRadius: 4, endRadius: 150))
+                            .fill(RadialGradient(colors: [Color.dn("#FFE9C2", "#6B4A30").opacity(0.9), .clear], center: .center, startRadius: 4, endRadius: 150))
                             .frame(width: 300, height: 300)
                             .scaleEffect(glow ? 1.08 : 0.9)
                             .opacity(glow ? 1 : 0.6)
@@ -131,7 +131,7 @@ struct DayCompleteView: View {
                     }
                     .padding(16)
                     .background(RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Color.mlPaper.opacity(0.7)))
-                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color(hex: "#EFE4D6")))
+                    .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(Color.dn("#EFE4D6", "#3E312A")))
                     .padding(.horizontal, 22)
                     .padding(.top, 12)
                     .rise(shown, delay: 0.55)
@@ -230,7 +230,7 @@ struct WelcomeBackView: View {
             Color.mlCream.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                PaintedScene(light: .dawn, motherX: 0.3, crossX: 0.66, hillTop: 0.7, sunY: 0.5, fadeTo: .mlCream, fadeStart: 0.5)
+                PaintedScene(light: .reading, motherX: 0.3, crossX: 0.66, hillTop: 0.7, sunY: 0.5, fadeTo: .mlCream, fadeStart: 0.5)
                     .frame(height: 320)
                 Spacer(minLength: 0)
             }
@@ -279,7 +279,7 @@ struct WelcomeBackView: View {
                         Image(systemName: "heart.fill").foregroundColor(.mlGold)
                         Text("We used a grace day. Your \(store.streak)-day streak is safe.")
                             .font(.system(size: 14.5, weight: .medium))
-                            .foregroundColor(Color(hex: "#6B4E1F"))
+                            .foregroundColor(Color.dn("#6B4E1F", "#E8C27A"))
                     }
                     .padding(.vertical, 12)
                     .padding(.horizontal, 16)

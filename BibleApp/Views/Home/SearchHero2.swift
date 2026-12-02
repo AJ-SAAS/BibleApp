@@ -331,7 +331,7 @@ struct LightBloom: View {
                 let k: Double = t < 1.6 ? t / 1.6 : (t < 4 ? 1 - (t - 1.6) / 2.4 : 0)
                 let eased = k * k * (3 - 2 * k)
                 Circle()
-                    .fill(RadialGradient(colors: [(dark ? Color(hex: "#FFF1D6") : Color(hex: "#FFE3AE")).opacity(dark ? 0.35 : 0.85), .clear],
+                    .fill(RadialGradient(colors: [(dark ? Color(hex: "#FFF1D6") : Color(hex: "#FFE3AE")).opacity(dark ? 0.1 : 0.85), .clear],
                                          center: .center, startRadius: 4, endRadius: 170))
                     .frame(width: 340, height: 340)
                     .scaleEffect(0.85 + eased * 0.3)

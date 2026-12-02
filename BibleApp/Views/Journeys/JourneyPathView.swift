@@ -117,7 +117,7 @@ struct JourneyPathView: View {
                     .font(.system(size: 17, weight: .semibold))
                     .foregroundColor(.mlInk)
                     .frame(width: 46, height: 46)
-                    .bfmGlass(Circle())
+                    .autoGlass(Circle())
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Back")
@@ -139,10 +139,12 @@ struct JourneyPathView: View {
             }
             .presentationDetents([.height(380)])
             .presentationCornerRadius(34)
+            .nightReading()
         }
         .fullScreenCover(item: $openDay, onDismiss: refresh) { day in
             JourneyDayReaderView(day: day, totalDays: total, journeyTitle: journey.title)
         }
+        .nightReading()
     }
 
     // MARK: Data
@@ -162,7 +164,7 @@ struct JourneyPathView: View {
 
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
-            PaintedScene(light: .dawn, showMother: false, crossX: 0.8, hillTop: 0.6, sunY: 0.4,
+            PaintedScene(light: .reading, showMother: false, crossX: 0.8, hillTop: 0.6, sunY: 0.4,
                          fadeTo: .mlCream, fadeStart: 0.45)
                 .frame(height: 330)
             VStack(alignment: .leading, spacing: 6) {
@@ -210,23 +212,23 @@ struct JourneyPathView: View {
                 Text(isLastStretch ? "THE LAST STEPS" : "WEEK \(week + 1)")
                     .font(.system(size: 11.5, weight: .bold))
                     .tracking(1.6)
-                    .foregroundColor(reached ? Color.mlPaper.opacity(0.75) : Color(hex: "#A8988C"))
+                    .foregroundColor(reached ? Color.mlOnClay.opacity(0.75) : Color.dn("#A8988C", "#86746A"))
                 Text(isLastStretch ? "Almost there" : name)
                     .font(.mlSerif(23))
-                    .foregroundColor(reached ? .mlPaper : Color(hex: "#8C7B70"))
+                    .foregroundColor(reached ? .mlOnClay : Color.dn("#8C7B70", "#9C8878"))
             }
             Spacer()
             Text(doneCount > 0 ? "\(doneCount)/\(last - n + 1)" : "Days \(n)–\(last)")
                 .font(.system(size: 13, weight: .semibold))
-                .foregroundColor(reached ? Color.mlPaper.opacity(0.75) : Color(hex: "#A8988C"))
+                .foregroundColor(reached ? Color.mlOnClay.opacity(0.75) : Color.dn("#A8988C", "#86746A"))
         }
         .padding(.horizontal, 20)
         .frame(height: 76)
         .background(
             RoundedRectangle(cornerRadius: 22, style: .continuous)
                 .fill(reached
-                      ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#B9644A"), .mlClay], startPoint: .topLeading, endPoint: .bottomTrailing))
-                      : AnyShapeStyle(Color(hex: "#EADFD2")))
+                      ? AnyShapeStyle(LinearGradient(colors: [Color(hex: "#B9644A"), Color(hex: "#A5543B")], startPoint: .topLeading, endPoint: .bottomTrailing))
+                      : AnyShapeStyle(Color.dn("#EADFD2", "#352A24")))
                 .shadow(color: Color.mlClay.opacity(reached ? 0.25 : 0), radius: 14, y: 10)
         )
     }
@@ -245,7 +247,7 @@ struct JourneyPathView: View {
             // Dotted path from the stone above
             if let prevOff {
                 DottedSegment(from: prevOff, to: off, rowHeight: PathLayout.rowHeight)
-                    .stroke(st == .locked ? Color(hex: "#E3D6C8") : Color(hex: "#D9A58C"),
+                    .stroke(st == .locked ? Color.dn("#E3D6C8", "#45372F") : Color(hex: "#D9A58C"),
                             style: StrokeStyle(lineWidth: 7, lineCap: .round, dash: [0.1, 16]))
                     .allowsHitTesting(false)
             }
@@ -268,11 +270,11 @@ struct JourneyPathView: View {
                 VStack(alignment: labelOnLeft ? .trailing : .leading, spacing: 3) {
                     Text(day.title)
                         .font(.mlSerif(st == .current ? 16 : 14.5))
-                        .foregroundColor(st == .locked ? Color(hex: "#A8988C") : .mlInk)
+                        .foregroundColor(st == .locked ? Color.dn("#A8988C", "#86746A") : .mlInk)
                         .lineLimit(2)
                     Text(meta(n, st, milestone))
                         .font(.system(size: 11.5, weight: (st == .current || milestone != nil) ? .bold : .medium))
-                        .foregroundColor(st == .current ? .mlClay : (milestone != nil ? Color(hex: "#B07A2A") : Color(hex: "#8C7B70")))
+                        .foregroundColor(st == .current ? .mlClay : (milestone != nil ? Color.dn("#B07A2A", "#E0B067") : Color.dn("#8C7B70", "#9C8878")))
                 }
                 .multilineTextAlignment(labelOnLeft ? .trailing : .leading)
                 .frame(width: 130, alignment: labelOnLeft ? .trailing : .leading)
@@ -295,7 +297,7 @@ struct JourneyPathView: View {
                     .offset(x: off, y: -66)
                     .allowsHitTesting(false)
                 MotherShape()
-                    .fill(Color(hex: "#6A5448"))
+                    .fill(Color.dn("#6A5448", "#A89080"))
                     .frame(width: 30, height: 56)
                     .offset(x: labelOnLeft ? off + 76 : off - 76, y: -6)
                     .bobbing()
@@ -309,7 +311,7 @@ struct JourneyPathView: View {
             if n == total {
                 Text("Day \(n) · \(day.title)")
                     .font(.mlSerif(17))
-                    .foregroundColor(Color(hex: "#8C7B70"))
+                    .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                     .offset(y: 30)
             }
         }
@@ -326,7 +328,7 @@ struct JourneyPathView: View {
 
     private var finish: some View {
         ZStack(alignment: .top) {
-            PaintedScene(light: .dawn, showMother: false, showCross: false, hillTop: 0.6, sunY: 0.5)
+            PaintedScene(light: .reading, showMother: false, showCross: false, hillTop: 0.6, sunY: 0.5)
                 .frame(height: 300)
             LinearGradient(colors: [.mlCream, Color.mlCream.opacity(0)], startPoint: .top, endPoint: .bottom)
                 .frame(height: 140)
@@ -354,11 +356,11 @@ struct PathStone: View {
     private var colors: (top: Color, edge: Color) {
         if milestone != nil && state != .current {
             return state == .done ? (Color(hex: "#EDBE6A"), Color(hex: "#C08A3E"))
-                                  : (Color(hex: "#F6E7C8"), Color(hex: "#E6CF9F"))
+                                  : (Color.dn("#F6E7C8", "#4A3B26"), Color.dn("#E6CF9F", "#352A1B"))
         }
         switch state {
         case .done, .current: return (Color(hex: "#C9714F"), Color(hex: "#8A4430"))
-        case .locked: return (Color(hex: "#F3EADF"), Color(hex: "#DDD0C0"))
+        case .locked: return (Color.dn("#F3EADF", "#3A2F29"), Color.dn("#DDD0C0", "#2A211C"))
         }
     }
 
@@ -402,7 +404,7 @@ struct PathStone: View {
     @ViewBuilder
     private var content: some View {
         if let m = milestone, state != .current {
-            let ink = state == .done ? Color.mlPaper : Color(hex: "#C9A15E")
+            let ink = state == .done ? Color.mlOnClay : Color(hex: "#C9A15E")
             if m == .finish {
                 CrossShape().fill(ink).frame(width: 16, height: 34)
             } else {
@@ -415,15 +417,15 @@ struct PathStone: View {
             case .done:
                 Image(systemName: "checkmark")
                     .font(.system(size: size * 0.36, weight: .heavy))
-                    .foregroundColor(.mlPaper)
+                    .foregroundColor(.mlOnClay)
             case .current:
                 Text("\(number)")
                     .font(.mlSerif(size * 0.42))
-                    .foregroundColor(.mlPaper)
+                    .foregroundColor(.mlOnClay)
             case .locked:
                 Text("\(number)")
                     .font(.mlSerif(size * 0.36))
-                    .foregroundColor(Color(hex: "#B8A396"))
+                    .foregroundColor(Color.dn("#B8A396", "#7E6C61"))
             }
         }
     }
@@ -448,7 +450,7 @@ private struct StartBubble: View {
             .background(
                 RoundedRectangle(cornerRadius: 12, style: .continuous)
                     .fill(Color.mlPaper)
-                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color(hex: "#EADFD2"), lineWidth: 2))
+                    .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.dn("#EADFD2", "#352A24"), lineWidth: 2))
             )
             .overlay(alignment: .bottom) {
                 Rectangle()
@@ -541,7 +543,7 @@ struct DayPreviewSheet: View {
                 Spacer()
                 Text("Week \((day.dayNumber - 1) / 7 + 1)")
                     .font(.system(size: 12.5))
-                    .foregroundColor(Color(hex: "#8C7B70"))
+                    .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
             }
             .padding(.top, 30)
 
@@ -559,10 +561,10 @@ struct DayPreviewSheet: View {
                 .padding(.top, 8)
 
             HStack(spacing: 8) {
-                tag(day.scriptureReference, bg: .mlClayTint, fg: Color(hex: "#8A4430"))
-                tag("Verse · Reflect · Pray", bg: .mlSageTint, fg: Color(hex: "#4B5E47"))
+                tag(day.scriptureReference, bg: .mlClayTint, fg: Color.dn("#8A4430", "#E9A184"))
+                tag("Verse · Reflect · Pray", bg: .mlSageTint, fg: Color.dn("#4B5E47", "#A7BE9F"))
                 if let milestone {
-                    tag(milestone.label, bg: .mlGoldTint, fg: Color(hex: "#8A5F1E"))
+                    tag(milestone.label, bg: .mlGoldTint, fg: Color.dn("#8A5F1E", "#E8C27A"))
                 }
             }
             .padding(.top, 14)
@@ -583,7 +585,7 @@ struct DayPreviewSheet: View {
                 .foregroundColor(.mlInkSoft)
                 .frame(maxWidth: .infinity)
                 .frame(height: 56)
-                .background(Capsule().fill(Color(hex: "#EFE5D8")))
+                .background(Capsule().fill(Color.dn("#EFE5D8", "#33291F")))
             }
         }
         .padding(.horizontal, 24)
@@ -655,7 +657,7 @@ struct MilestoneView: View {
 
         ZStack(alignment: .top) {
             Color.mlCream.ignoresSafeArea()
-            PaintedScene(light: .dawn, showCross: kind == .finish, motherX: 0.5, crossX: 0.7, hillTop: 0.72, sunY: 0.42,
+            PaintedScene(light: .reading, showCross: kind == .finish, motherX: 0.5, crossX: 0.7, hillTop: 0.72, sunY: 0.42,
                          fadeTo: .mlCream, fadeStart: 0.5)
                 .frame(height: 400)
                 .ignoresSafeArea(edges: .top)
@@ -689,11 +691,11 @@ struct MilestoneView: View {
                 VStack(alignment: .leading, spacing: 12) {
                     Text(c.letter)
                         .font(.mlSerif(18).italic())
-                        .foregroundColor(Color(hex: "#3A2E29"))
+                        .foregroundColor(Color.dn("#3A2E29", "#EADCCD"))
                         .lineSpacing(4)
                         .fixedSize(horizontal: false, vertical: true)
                     Rectangle()
-                        .fill(Color(hex: "#E3D6C8"))
+                        .fill(Color.dn("#E3D6C8", "#45372F"))
                         .frame(height: 1)
                     Text("“\(c.verse)”")
                         .font(.mlSerif(15))
@@ -703,7 +705,7 @@ struct MilestoneView: View {
                     Text("\(c.ref.uppercased()) · KJV")
                         .font(.system(size: 11, weight: .bold))
                         .tracking(1.3)
-                        .foregroundColor(Color(hex: "#8C7B70"))
+                        .foregroundColor(Color.dn("#8C7B70", "#9C8878"))
                 }
                 .padding(.horizontal, 22)
                 .padding(.top, 28)
@@ -863,7 +865,7 @@ struct OnboardingPathView: View {
                             .padding(.horizontal, 14)
                             .frame(height: 34)
                             .background(Capsule().fill(Color.mlPaper))
-                            .overlay(Capsule().strokeBorder(Color(hex: "#EADFD2")))
+                            .overlay(Capsule().strokeBorder(Color.dn("#EADFD2", "#352A24")))
                     }
                 }
             }
@@ -910,17 +912,17 @@ struct OnboardingPathView: View {
             if i > 0 {
                 DottedSegment(from: xs[i - 1], to: x, rowHeight: 82)
                     .trim(from: 0, to: shown ? 1 : 0)
-                    .stroke(Color(hex: "#E3D6C8"), style: StrokeStyle(lineWidth: 6, lineCap: .round, dash: [0.1, 14]))
+                    .stroke(Color.dn("#E3D6C8", "#45372F"), style: StrokeStyle(lineWidth: 6, lineCap: .round, dash: [0.1, 14]))
                     .animation(.easeOut(duration: 0.5).delay(0.4 + Double(i) * 0.2), value: shown)
             }
             VStack(alignment: labelOnLeft ? .trailing : .leading, spacing: 2) {
                 Text(item.title)
                     .font(.mlSerif(16))
-                    .foregroundColor(isFirst ? .mlInk : Color(hex: "#7A6A60"))
+                    .foregroundColor(isFirst ? .mlInk : Color.dn("#7A6A60", "#A8968A"))
                     .lineLimit(2)
                 Text(item.meta)
                     .font(.system(size: 12, weight: .semibold))
-                    .foregroundColor(isFirst ? .mlClay : (item.milestone != nil ? Color(hex: "#B07A2A") : Color(hex: "#8C7B70")))
+                    .foregroundColor(isFirst ? .mlClay : (item.milestone != nil ? Color.dn("#B07A2A", "#E0B067") : Color.dn("#8C7B70", "#9C8878")))
             }
             .multilineTextAlignment(labelOnLeft ? .trailing : .leading)
             .frame(width: 150, alignment: labelOnLeft ? .trailing : .leading)
@@ -936,7 +938,7 @@ struct OnboardingPathView: View {
 
             if isFirst {
                 MotherShape()
-                    .fill(Color(hex: "#6A5448"))
+                    .fill(Color.dn("#6A5448", "#A89080"))
                     .frame(width: 26, height: 50)
                     .offset(x: x - 66, y: -4)
                     .bobbing()

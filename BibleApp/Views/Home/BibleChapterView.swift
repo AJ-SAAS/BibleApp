@@ -19,9 +19,9 @@ struct BibleChapterView: View {
     @State private var noteTarget: NoteTarget? = nil
     @State private var toast: String? = nil
 
-    private let paper = Color(hex: "#FBF6EF")
-    private let ink = Color(hex: "#2E2521")
-    private let faint = Color(hex: "#8C7B70")
+    private let paper = Color.dn("#FBF6EF", "#1E1714")
+    private let ink = Color.dn("#2E2521", "#EBDDCD")
+    private let faint = Color.dn("#8C7B70", "#9C8878")
 
     init(book: BibleBook, chapter: Int) {
         self.book = book
@@ -94,7 +94,7 @@ struct BibleChapterView: View {
                             .font(.mlSerif(18))
                             .foregroundColor(.mlInk)
                             .frame(width: 46, height: 46)
-                            .bfmGlass(Circle())
+                            .autoGlass(Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Text size")
@@ -142,7 +142,9 @@ struct BibleChapterView: View {
             }
             .presentationDetents([.medium])
             .presentationCornerRadius(34)
+            .nightReading()
         }
+        .nightReading()
     }
 
     // MARK: Title
@@ -182,7 +184,7 @@ struct BibleChapterView: View {
                         Text(String(first))
                             .font(.mlSerif(textSize * 3.3))
                             .foregroundColor(.mlClay)
-                            .shadow(color: Color(hex: "#FFD296").opacity(0.9), radius: 12)
+                            .shadow(color: Color.dn("#FFD296", "#6B4A30").opacity(0.9), radius: 12)
                             .padding(.top, -textSize * 0.45)
                             .accessibilityHidden(true)
                         Text(String(text.dropFirst()))
@@ -195,7 +197,7 @@ struct BibleChapterView: View {
                 } else {
                     (Text("\(verse.verse)  ")
                         .font(.system(size: textSize * 0.55, weight: .bold))
-                        .foregroundColor(Color(hex: "#B98A76"))
+                        .foregroundColor(Color.dn("#B98A76", "#A07E6E"))
                         .baselineOffset(textSize * 0.4)
                      + Text(text)
                         .font(.mlSerif(textSize))
@@ -209,7 +211,7 @@ struct BibleChapterView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
-                    .fill(highlight?.color.opacity(0.7) ?? Color.clear)
+                    .fill(highlight?.color.opacity(DayLight.now.isNight ? 0.3 : 0.7) ?? Color.clear)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -226,12 +228,12 @@ struct BibleChapterView: View {
 
             if let myNote {
                 noteCard(icon: "pencil.line", title: "Your note.", text: myNote,
-                         bg: Color.mlClayTint.opacity(0.8), fg: Color(hex: "#5A3325"), tint: .mlClay)
+                         bg: Color.mlClayTint.opacity(0.8), fg: Color.dn("#5A3325", "#F0C8B6"), tint: .mlClay)
                     .onTapGesture { noteTarget = NoteTarget(verse: verse.verse) }
             }
             if let momNote {
                 noteCard(icon: "leaf", title: "A note for moms.", text: momNote,
-                         bg: Color(hex: "#E7EDE0").opacity(0.9), fg: Color(hex: "#3E4A3B"), tint: .mlSageDeep)
+                         bg: Color.dn("#E7EDE0", "#263024").opacity(0.9), fg: Color.dn("#3E4A3B", "#C9D6C2"), tint: .mlSageDeep)
                     .padding(.vertical, 6)
             }
         }
@@ -261,11 +263,11 @@ struct BibleChapterView: View {
     private var endMark: some View {
         VStack(spacing: 14) {
             HStack(spacing: 12) {
-                Rectangle().fill(Color(hex: "#E8DCCD")).frame(height: 1)
+                Rectangle().fill(Color.dn("#E8DCCD", "#4A3C34")).frame(height: 1)
                 CrossShape()
-                    .fill(Color(hex: "#C9B3A3"))
+                    .fill(Color.dn("#C9B3A3", "#6E5D53"))
                     .frame(width: 12, height: 26)
-                Rectangle().fill(Color(hex: "#E8DCCD")).frame(height: 1)
+                Rectangle().fill(Color.dn("#E8DCCD", "#4A3C34")).frame(height: 1)
             }
             if currentChapter < book.chapterCount {
                 Button { navigateTo(currentChapter + 1) } label: {
@@ -306,7 +308,7 @@ struct BibleChapterView: View {
             Button { navigateTo(currentChapter - 1) } label: {
                 Image(systemName: "chevron.left")
                     .font(.system(size: 16, weight: .semibold))
-                    .foregroundColor(currentChapter > 1 ? .mlInk : Color(hex: "#C9B3A3"))
+                    .foregroundColor(currentChapter > 1 ? .mlInk : Color.dn("#C9B3A3", "#6E5D53"))
                     .frame(width: 44, height: 44)
             }
             .buttonStyle(.plain)
@@ -323,7 +325,7 @@ struct BibleChapterView: View {
                     .font(.system(size: 16, weight: .bold))
                     .foregroundColor(.mlPaper)
                     .frame(width: 44, height: 44)
-                    .background(Circle().fill(currentChapter < book.chapterCount ? Color.mlClay : Color(hex: "#C9B3A3")))
+                    .background(Circle().fill(currentChapter < book.chapterCount ? Color.mlClay : Color.dn("#C9B3A3", "#6E5D53")))
             }
             .buttonStyle(.plain)
             .disabled(currentChapter >= book.chapterCount)
@@ -331,7 +333,7 @@ struct BibleChapterView: View {
         }
         .padding(.horizontal, 5)
         .frame(width: 250, height: 54)
-        .bfmGlass(Capsule())
+        .autoGlass(Capsule())
     }
 
     private func actionBar(_ verse: KJVVerseData) -> some View {
@@ -420,7 +422,7 @@ struct BibleChapterView: View {
             }
         }
         .padding(18)
-        .bfmGlass(RoundedRectangle(cornerRadius: 30, style: .continuous))
+        .autoGlass(RoundedRectangle(cornerRadius: 30, style: .continuous))
         .padding(.horizontal, 14)
     }
 
@@ -448,7 +450,7 @@ struct BibleChapterView: View {
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundColor(.mlInk)
                 .frame(width: 46, height: 46)
-                .bfmGlass(Circle())
+                .autoGlass(Circle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel(label)
@@ -521,7 +523,7 @@ struct NoteSheet: View {
                 .focused($focused)
                 .padding(14)
                 .background(RoundedRectangle(cornerRadius: 16).fill(Color.mlPaper))
-                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color(hex: "#E8DCCD")))
+                .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.dn("#E8DCCD", "#4A3C34")))
             Spacer(minLength: 0)
             PrimaryButton("Save note") {
                 onSave(text)
