@@ -113,6 +113,7 @@ struct TodaySearchHero: View {
                 .offset(y: -40)
                 .allowsHitTesting(false)
         }
+        .task { await MetaTracking.askToTrackOnce() }
         .onAppear {
             store.refreshDay()
             // Picked once when Today appears, so it never changes while she's looking

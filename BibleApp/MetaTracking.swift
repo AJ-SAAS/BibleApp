@@ -16,6 +16,7 @@
 import UIKit
 import FacebookCore
 import RevenueCat
+import AppTrackingTransparency
 
 enum MetaTracking {
 
@@ -36,4 +37,13 @@ enum MetaTracking {
         AppEvents.shared.logEvent(.initiatedCheckout, parameters: [AppEvents.ParameterName("source"): place])
     }
 
+
+    /// Shows Apple's "Allow app to track?" pop-up once, a moment after Today appears.
+    static func askToTrackOnce() async {
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
+        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        guard await UIApplication.shared.applicationState == .active else { return }
+        _ = await ATTrackingManager.requestTrackingAuthorization()
+        Purchases.shared.attribution.collectDeviceIdentifiers()
+    }
 }

@@ -447,6 +447,7 @@
 				INFOPLIST_FILE = BibleApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible for Moms\nCloser to Christ: Daliy Bible Verses";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "This helps us see which ads bring moms to Bible for Moms. We never share your notes, journal or searches.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -483,6 +484,7 @@
 				INFOPLIST_FILE = BibleApp/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = "Bible for Moms\nCloser to Christ: Daliy Bible Verses";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "This helps us see which ads bring moms to Bible for Moms. We never share your notes, journal or searches.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
