@@ -170,7 +170,6 @@ struct PaywallView: View {
         }
         .onAppear {
             if viewModel.isPremium { close() }
-            MetaTracking.paywallShown(from: onClose != nil ? "onboarding" : "in_app")
         }
         .onChange(of: viewModel.isPremium) { _, premium in
             if premium {
